@@ -7,4 +7,5 @@ out/
 bin/
 .vscode/
 .local-postgres/
+.perf-postgres/
 .local-chroma/

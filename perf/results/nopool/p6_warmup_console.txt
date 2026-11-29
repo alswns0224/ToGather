@@ -1,0 +1,172 @@
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:analysis_detail}
+    ✓ 'p(95)<2000' p(95)=190.32ms
+
+    http_req_duration{name:availability_me}
+    ✓ 'p(95)<2000' p(95)=105.13ms
+
+    http_req_duration{name:availability_save}
+    ✓ 'p(95)<2000' p(95)=96.43ms
+
+    http_req_duration{name:context}
+    ✓ 'p(95)<5000' p(95)=237.67ms
+
+    http_req_duration{name:dashboard_analyses}
+    ✓ 'p(95)<2000' p(95)=183.84ms
+
+    http_req_duration{name:dashboard_drive}
+    ✓ 'p(95)<2000' p(95)=196.81ms
+
+    http_req_duration{name:dashboard_due_tasks}
+    ✓ 'p(95)<2000' p(95)=102.01ms
+
+    http_req_duration{name:dashboard_integrations}
+    ✓ 'p(95)<2000' p(95)=52.28ms
+
+    http_req_duration{name:dashboard_meetings}
+    ✓ 'p(95)<2000' p(95)=89.81ms
+
+    http_req_duration{name:dashboard_members}
+    ✓ 'p(95)<2000' p(95)=109.82ms
+
+    http_req_duration{name:dashboard_notion}
+    ✓ 'p(95)<2000' p(95)=111.2ms
+
+    http_req_duration{name:dashboard_progress}
+    ✓ 'p(95)<2000' p(95)=124.12ms
+
+    http_req_duration{name:dashboard_slack}
+    ✓ 'p(95)<2000' p(95)=364.66ms
+
+    http_req_duration{name:dashboard_suggestions}
+    ✓ 'p(95)<2000' p(95)=94.42ms
+
+    http_req_duration{name:dashboard_tasks}
+    ✓ 'p(95)<2000' p(95)=168.97ms
+
+    http_req_duration{name:dashboard_todos}
+    ✓ 'p(95)<2000' p(95)=164.05ms
+
+    http_req_duration{name:dashboard_workspace}
+    ✓ 'p(95)<2000' p(95)=56.38ms
+
+    http_req_duration{name:meeting_detail}
+    ✓ 'p(95)<2000' p(95)=159.17ms
+
+    http_req_duration{name:recommend}
+    ✓ 'p(95)<3000' p(95)=202.74ms
+
+    http_req_duration{name:task_create}
+    ✓ 'p(95)<2000' p(95)=112.71ms
+
+    http_req_duration{name:task_detail}
+    ✓ 'p(95)<2000' p(95)=115.56ms
+
+    http_req_duration{name:task_list}
+    ✓ 'p(95)<2000' p(95)=120.63ms
+
+    http_req_duration{name:task_update}
+    ✓ 'p(95)<2000' p(95)=101.22ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+    ✓ 'rate<0.05' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 928     12.978054/s
+    checks_succeeded...: 100.00% 928 out of 928
+    checks_failed......: 0.00%   0 out of 928
+
+    ✓ dashboard_workspace 2xx
+    ✓ dashboard_workspace {data}
+    ✓ dashboard_members 2xx
+    ✓ dashboard_members {data}
+    ✓ dashboard_tasks 2xx
+    ✓ dashboard_tasks {data}
+    ✓ dashboard_progress 2xx
+    ✓ dashboard_progress {data}
+    ✓ dashboard_due_tasks 2xx
+    ✓ dashboard_due_tasks {data}
+    ✓ dashboard_drive 2xx
+    ✓ dashboard_drive {data}
+    ✓ dashboard_notion 2xx
+    ✓ dashboard_notion {data}
+    ✓ dashboard_slack 2xx
+    ✓ dashboard_slack {data}
+    ✓ dashboard_analyses 2xx
+    ✓ dashboard_analyses {data}
+    ✓ dashboard_meetings 2xx
+    ✓ dashboard_meetings {data}
+    ✓ dashboard_suggestions 2xx
+    ✓ dashboard_suggestions {data}
+    ✓ dashboard_integrations 2xx
+    ✓ dashboard_integrations {data}
+    ✓ dashboard_todos 2xx
+    ✓ dashboard_todos {data}
+    ✓ task_list 2xx
+    ✓ task_list {data}
+    ✓ task_detail 2xx
+    ✓ task_detail {data}
+    ✓ context 2xx
+    ✓ context {data}
+    ✓ meeting_detail 2xx
+    ✓ meeting_detail {data}
+    ✓ availability_me 2xx
+    ✓ availability_me {data}
+    ✓ recommend 2xx
+    ✓ recommend {data}
+    ✓ analysis_detail 2xx
+    ✓ analysis_detail {data}
+    ✓ availability_save 2xx
+    ✓ availability_save {data}
+    ✓ task_create 2xx
+    ✓ task_create {data}
+    ✓ task_update 2xx
+    ✓ task_update {data}
+
+    HTTP
+    http_req_duration...................: avg=87.8ms   min=0s       med=76.17ms  p(90)=161.1ms  p(95)=201.35ms p(99)=294.14ms max=403.14ms count=514
+      { expected_response:true }........: avg=87.8ms   min=0s       med=76.17ms  p(90)=161.1ms  p(95)=201.35ms p(99)=294.14ms max=403.14ms count=514
+      { name:analysis_detail }..........: avg=122.11ms min=97.02ms  med=109.07ms p(90)=169.41ms p(95)=190.32ms p(99)=228.23ms max=238.54ms count=23 
+      { name:availability_me }..........: avg=77.15ms  min=62.33ms  med=73.67ms  p(90)=93.93ms  p(95)=105.13ms p(99)=121.06ms max=125.04ms count=21 
+      { name:availability_save }........: avg=87.9ms   min=80.72ms  med=85.33ms  p(90)=95.2ms   p(95)=96.43ms  p(99)=97.42ms  max=97.66ms  count=3  
+      { name:context }..................: avg=158.9ms  min=127.28ms med=141.77ms p(90)=225.77ms p(95)=237.67ms p(99)=240.91ms max=241.53ms count=23 
+      { name:dashboard_analyses }.......: avg=122.75ms min=92.98ms  med=114.25ms p(90)=170.14ms p(95)=183.84ms p(99)=207.92ms max=214.48ms count=23 
+      { name:dashboard_drive }..........: avg=147.23ms min=118.69ms med=139.91ms p(90)=183.17ms p(95)=196.81ms p(99)=212.96ms max=217.12ms count=23 
+      { name:dashboard_due_tasks }......: avg=75.95ms  min=60.44ms  med=72.62ms  p(90)=97.33ms  p(95)=102.01ms p(99)=112.4ms  max=115.25ms count=23 
+      { name:dashboard_integrations }...: avg=40.14ms  min=32.06ms  med=37.48ms  p(90)=47.96ms  p(95)=52.28ms  p(99)=65.42ms  max=69.01ms  count=23 
+      { name:dashboard_meetings }.......: avg=73.08ms  min=61.13ms  med=70.69ms  p(90)=85.01ms  p(95)=89.81ms  p(99)=111.77ms max=117.83ms count=23 
+      { name:dashboard_members }........: avg=78.13ms  min=59.69ms  med=72.15ms  p(90)=106.94ms p(95)=109.82ms p(99)=124.08ms max=128.1ms  count=23 
+      { name:dashboard_notion }.........: avg=80.34ms  min=64.38ms  med=71.87ms  p(90)=108.59ms p(95)=111.2ms  p(99)=130.44ms max=135.8ms  count=23 
+      { name:dashboard_progress }.......: avg=82.66ms  min=63.5ms   med=71.8ms   p(90)=98.31ms  p(95)=124.12ms p(99)=199.53ms max=220.1ms  count=23 
+      { name:dashboard_slack }..........: avg=242.88ms min=180.15ms med=223.34ms p(90)=326.68ms p(95)=364.66ms p(99)=395.56ms max=403.14ms count=23 
+      { name:dashboard_suggestions }....: avg=74.06ms  min=60.64ms  med=68.08ms  p(90)=92.81ms  p(95)=94.42ms  p(99)=110.28ms max=114.72ms count=23 
+      { name:dashboard_tasks }..........: avg=86.48ms  min=61.71ms  med=74.74ms  p(90)=104.52ms p(95)=168.97ms p(99)=186.03ms max=188.86ms count=23 
+      { name:dashboard_todos }..........: avg=89.3ms   min=64.46ms  med=76.92ms  p(90)=119.66ms p(95)=164.05ms p(99)=174.58ms max=176.27ms count=23 
+      { name:dashboard_workspace }......: avg=44.33ms  min=31.68ms  med=35.69ms  p(90)=53.66ms  p(95)=56.38ms  p(99)=132.46ms max=153.85ms count=23 
+      { name:meeting_detail }...........: avg=87.3ms   min=68.17ms  med=74.56ms  p(90)=97.6ms   p(95)=159.17ms p(99)=175.43ms max=178.13ms count=23 
+      { name:recommend }................: avg=104.4ms  min=82.4ms   med=92.88ms  p(90)=117.11ms p(95)=202.74ms p(99)=210.98ms max=211.97ms count=22 
+      { name:task_create }..............: avg=106.56ms min=99.72ms  med=106.56ms p(90)=112.02ms p(95)=112.71ms p(99)=113.25ms max=113.39ms count=2  
+      { name:task_detail }..............: avg=78.02ms  min=58.11ms  med=65.42ms  p(90)=106.9ms  p(95)=115.56ms p(99)=170.71ms max=185.99ms count=23 
+      { name:task_list }................: avg=78.46ms  min=62.23ms  med=69.68ms  p(90)=108.96ms p(95)=120.63ms p(99)=126.94ms max=128.4ms  count=23 
+      { name:task_update }..............: avg=96.96ms  min=92.23ms  med=96.96ms  p(90)=100.75ms p(95)=101.22ms p(99)=101.6ms  max=101.69ms count=2  
+    http_req_failed.....................: 0.00%  0 out of 514
+    http_reqs...........................: 514    7.188276/s
+
+    EXECUTION
+    iteration_duration..................: avg=14s      min=10.67s   med=13.52s   p(90)=15.54s   p(95)=17.58s   p(99)=19.64s   max=20.16s   count=23 
+    iterations..........................: 23     0.321654/s
+    vus.................................: 1      min=0        max=9 
+    vus_max.............................: 10     min=10       max=10
+
+    NETWORK
+    data_received.......................: 2.8 MB 39 kB/s
+    data_sent...........................: 100 kB 1.4 kB/s
+
+
+

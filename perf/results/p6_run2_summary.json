@@ -1,0 +1,1017 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "1 대시보드": {
+                "id": "c7dc28f36181f7495cc6729098c9aedb",
+                "groups": {},
+                "checks": {
+                    "dashboard_workspace 2xx": {
+                        "path": "::1 대시보드::dashboard_workspace 2xx",
+                        "id": "1cd4e96f5206667a24bfc4fc7b13ba75",
+                        "passes": 2882,
+                        "fails": 0,
+                        "name": "dashboard_workspace 2xx"
+                    },
+                    "dashboard_workspace {data}": {
+                        "name": "dashboard_workspace {data}",
+                        "path": "::1 대시보드::dashboard_workspace {data}",
+                        "id": "6fa84079b0bd2c80d1f5371e72754131",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "dashboard_members 2xx": {
+                        "name": "dashboard_members 2xx",
+                        "path": "::1 대시보드::dashboard_members 2xx",
+                        "id": "d3776e47a58f758f9d9d97d93374da32",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "dashboard_members {data}": {
+                        "name": "dashboard_members {data}",
+                        "path": "::1 대시보드::dashboard_members {data}",
+                        "id": "bc868d9e6979abf44f230ea2b37bcf8c",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "dashboard_tasks 2xx": {
+                        "name": "dashboard_tasks 2xx",
+                        "path": "::1 대시보드::dashboard_tasks 2xx",
+                        "id": "b5dd1f02e8f79c4b959e69b2225c1a17",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "dashboard_tasks {data}": {
+                        "name": "dashboard_tasks {data}",
+                        "path": "::1 대시보드::dashboard_tasks {data}",
+                        "id": "1737c6a66672d07ec3a9ec2baaf2bf34",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "dashboard_progress 2xx": {
+                        "name": "dashboard_progress 2xx",
+                        "path": "::1 대시보드::dashboard_progress 2xx",
+                        "id": "38dc33931ac70f1bc11b0494cc5c9d8c",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "dashboard_progress {data}": {
+                        "path": "::1 대시보드::dashboard_progress {data}",
+                        "id": "37d5821982dfcc4fd43df1f45acdd18b",
+                        "passes": 2882,
+                        "fails": 0,
+                        "name": "dashboard_progress {data}"
+                    },
+                    "dashboard_due_tasks 2xx": {
+                        "name": "dashboard_due_tasks 2xx",
+                        "path": "::1 대시보드::dashboard_due_tasks 2xx",
+                        "id": "1ce5510928b678ef57dbd094b715a9ea",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "dashboard_due_tasks {data}": {
+                        "name": "dashboard_due_tasks {data}",
+                        "path": "::1 대시보드::dashboard_due_tasks {data}",
+                        "id": "f8644b3b08e97b1d3c358408f3174f1f",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "dashboard_drive 2xx": {
+                        "fails": 0,
+                        "name": "dashboard_drive 2xx",
+                        "path": "::1 대시보드::dashboard_drive 2xx",
+                        "id": "19258704306458f9bb1fb0eb0a2cdae4",
+                        "passes": 2882
+                    },
+                    "dashboard_drive {data}": {
+                        "fails": 0,
+                        "name": "dashboard_drive {data}",
+                        "path": "::1 대시보드::dashboard_drive {data}",
+                        "id": "18fc317098b36860a4481dc73955c3c7",
+                        "passes": 2882
+                    },
+                    "dashboard_notion 2xx": {
+                        "passes": 2882,
+                        "fails": 0,
+                        "name": "dashboard_notion 2xx",
+                        "path": "::1 대시보드::dashboard_notion 2xx",
+                        "id": "2413fd3f2faf6119a97b964facb38ae1"
+                    },
+                    "dashboard_notion {data}": {
+                        "name": "dashboard_notion {data}",
+                        "path": "::1 대시보드::dashboard_notion {data}",
+                        "id": "b134f4fa5b821c2fa5689b51b79ba5a2",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "dashboard_slack 2xx": {
+                        "passes": 2882,
+                        "fails": 0,
+                        "name": "dashboard_slack 2xx",
+                        "path": "::1 대시보드::dashboard_slack 2xx",
+                        "id": "929549d55efd2e82366ed45d23b245c7"
+                    },
+                    "dashboard_slack {data}": {
+                        "passes": 2882,
+                        "fails": 0,
+                        "name": "dashboard_slack {data}",
+                        "path": "::1 대시보드::dashboard_slack {data}",
+                        "id": "ac318f9ffae7dd83a4fc0a38d50ce842"
+                    },
+                    "dashboard_analyses 2xx": {
+                        "name": "dashboard_analyses 2xx",
+                        "path": "::1 대시보드::dashboard_analyses 2xx",
+                        "id": "6269980575f663519030ab9d1cead0c6",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "dashboard_analyses {data}": {
+                        "path": "::1 대시보드::dashboard_analyses {data}",
+                        "id": "dffdbc28e6d19f5fc774934a67dd785b",
+                        "passes": 2882,
+                        "fails": 0,
+                        "name": "dashboard_analyses {data}"
+                    },
+                    "dashboard_meetings 2xx": {
+                        "name": "dashboard_meetings 2xx",
+                        "path": "::1 대시보드::dashboard_meetings 2xx",
+                        "id": "556d67a0dca104ae937198b9568824b7",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "dashboard_meetings {data}": {
+                        "passes": 2882,
+                        "fails": 0,
+                        "name": "dashboard_meetings {data}",
+                        "path": "::1 대시보드::dashboard_meetings {data}",
+                        "id": "d3ff8651395e820ec35a3a750811395f"
+                    },
+                    "dashboard_suggestions 2xx": {
+                        "name": "dashboard_suggestions 2xx",
+                        "path": "::1 대시보드::dashboard_suggestions 2xx",
+                        "id": "67feebc0697d9731c65fca51e1d237ef",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "dashboard_suggestions {data}": {
+                        "path": "::1 대시보드::dashboard_suggestions {data}",
+                        "id": "68036a9bb14c768a94bff1357abfec61",
+                        "passes": 2882,
+                        "fails": 0,
+                        "name": "dashboard_suggestions {data}"
+                    },
+                    "dashboard_integrations 2xx": {
+                        "name": "dashboard_integrations 2xx",
+                        "path": "::1 대시보드::dashboard_integrations 2xx",
+                        "id": "608699fe34a65e8613b39cb8faa6fc01",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "dashboard_integrations {data}": {
+                        "fails": 0,
+                        "name": "dashboard_integrations {data}",
+                        "path": "::1 대시보드::dashboard_integrations {data}",
+                        "id": "6b6a5b5b0b65b46b3a4924f6acb60e3a",
+                        "passes": 2882
+                    },
+                    "dashboard_todos 2xx": {
+                        "name": "dashboard_todos 2xx",
+                        "path": "::1 대시보드::dashboard_todos 2xx",
+                        "id": "14f67bee887560bcf4f836f346abe769",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "dashboard_todos {data}": {
+                        "name": "dashboard_todos {data}",
+                        "path": "::1 대시보드::dashboard_todos {data}",
+                        "id": "f37e9e00545f454f5de32090ba08951c",
+                        "passes": 2882,
+                        "fails": 0
+                    }
+                },
+                "name": "1 대시보드",
+                "path": "::1 대시보드"
+            },
+            "2 팀 작업": {
+                "name": "2 팀 작업",
+                "path": "::2 팀 작업",
+                "id": "0d0d83db1f663bfe9d24ac9e123c1fbe",
+                "groups": {},
+                "checks": {
+                    "task_list 2xx": {
+                        "id": "32f6512b10d8f2e72042aa82e52097c2",
+                        "passes": 2882,
+                        "fails": 0,
+                        "name": "task_list 2xx",
+                        "path": "::2 팀 작업::task_list 2xx"
+                    },
+                    "task_list {data}": {
+                        "path": "::2 팀 작업::task_list {data}",
+                        "id": "7faa999ff9f15900ac32178ffd0b958d",
+                        "passes": 2882,
+                        "fails": 0,
+                        "name": "task_list {data}"
+                    },
+                    "task_detail 2xx": {
+                        "fails": 0,
+                        "name": "task_detail 2xx",
+                        "path": "::2 팀 작업::task_detail 2xx",
+                        "id": "c148e9acb7faca4b9cf23483fc437f38",
+                        "passes": 2882
+                    },
+                    "task_detail {data}": {
+                        "name": "task_detail {data}",
+                        "path": "::2 팀 작업::task_detail {data}",
+                        "id": "6199875b17bcf7f11ba3c80a118d8162",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "context 2xx": {
+                        "name": "context 2xx",
+                        "path": "::2 팀 작업::context 2xx",
+                        "id": "bc450c20516eb78b7b82b1fe9e31bfaa",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "context {data}": {
+                        "passes": 2882,
+                        "fails": 0,
+                        "name": "context {data}",
+                        "path": "::2 팀 작업::context {data}",
+                        "id": "15c015263c84fbdbf78f16c260b47222"
+                    }
+                }
+            },
+            "3 회의": {
+                "name": "3 회의",
+                "path": "::3 회의",
+                "id": "e67c45a66dac589646cb4ff99cc35719",
+                "groups": {},
+                "checks": {
+                    "meeting_detail 2xx": {
+                        "name": "meeting_detail 2xx",
+                        "path": "::3 회의::meeting_detail 2xx",
+                        "id": "46ba3b60cc233211a23596ce90af31dc",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "meeting_detail {data}": {
+                        "path": "::3 회의::meeting_detail {data}",
+                        "id": "0a6eba9c67f63d0c7577c8309ea22316",
+                        "passes": 2882,
+                        "fails": 0,
+                        "name": "meeting_detail {data}"
+                    },
+                    "availability_me 2xx": {
+                        "id": "ad0ef50fa12fbd264c254a096e7d777c",
+                        "passes": 2153,
+                        "fails": 0,
+                        "name": "availability_me 2xx",
+                        "path": "::3 회의::availability_me 2xx"
+                    },
+                    "availability_me {data}": {
+                        "name": "availability_me {data}",
+                        "path": "::3 회의::availability_me {data}",
+                        "id": "4802c021897907e01c2304b7c88bbd9b",
+                        "passes": 2153,
+                        "fails": 0
+                    },
+                    "recommend 2xx": {
+                        "path": "::3 회의::recommend 2xx",
+                        "id": "895ee8709afcf6c1d153918c9a72f996",
+                        "passes": 2579,
+                        "fails": 0,
+                        "name": "recommend 2xx"
+                    },
+                    "recommend {data}": {
+                        "passes": 2579,
+                        "fails": 0,
+                        "name": "recommend {data}",
+                        "path": "::3 회의::recommend {data}",
+                        "id": "b62c652b36db9ee3437ed697b0e96db4"
+                    },
+                    "availability_save 2xx": {
+                        "name": "availability_save 2xx",
+                        "path": "::3 회의::availability_save 2xx",
+                        "id": "5f62cd84cad7087bf0b457777a00503a",
+                        "passes": 223,
+                        "fails": 0
+                    },
+                    "availability_save {data}": {
+                        "path": "::3 회의::availability_save {data}",
+                        "id": "c1a64c857ccdd62e70913dac78f6dc54",
+                        "passes": 223,
+                        "fails": 0,
+                        "name": "availability_save {data}"
+                    }
+                }
+            },
+            "4 논의 분석": {
+                "name": "4 논의 분석",
+                "path": "::4 논의 분석",
+                "id": "958fc3ea83e4be2ac2aab4870bbf7231",
+                "groups": {},
+                "checks": {
+                    "analysis_detail 2xx": {
+                        "name": "analysis_detail 2xx",
+                        "path": "::4 논의 분석::analysis_detail 2xx",
+                        "id": "3f28943ad90210c17358cb17e6a25127",
+                        "passes": 2882,
+                        "fails": 0
+                    },
+                    "analysis_detail {data}": {
+                        "name": "analysis_detail {data}",
+                        "path": "::4 논의 분석::analysis_detail {data}",
+                        "id": "c946a08c83739a1f1b5388d86954821a",
+                        "passes": 2882,
+                        "fails": 0
+                    }
+                }
+            },
+            "5 작업 쓰기": {
+                "checks": {
+                    "task_create 2xx": {
+                        "fails": 0,
+                        "name": "task_create 2xx",
+                        "path": "::5 작업 쓰기::task_create 2xx",
+                        "id": "5e6a654660752086cd25e40f7bf31631",
+                        "passes": 146
+                    },
+                    "task_create {data}": {
+                        "id": "9728f5387d8ee9d83a2f8946c92de21e",
+                        "passes": 146,
+                        "fails": 0,
+                        "name": "task_create {data}",
+                        "path": "::5 작업 쓰기::task_create {data}"
+                    },
+                    "task_update 2xx": {
+                        "name": "task_update 2xx",
+                        "path": "::5 작업 쓰기::task_update 2xx",
+                        "id": "d32a97cf56152a1442b809e22cafda02",
+                        "passes": 146,
+                        "fails": 0
+                    },
+                    "task_update {data}": {
+                        "name": "task_update {data}",
+                        "path": "::5 작업 쓰기::task_update {data}",
+                        "id": "d465462afe7409b49a3d286cef16e247",
+                        "passes": 146,
+                        "fails": 0
+                    }
+                },
+                "name": "5 작업 쓰기",
+                "path": "::5 작업 쓰기",
+                "id": "dc98f38e05f5b77e1b3e23f211275b85",
+                "groups": {}
+            }
+        },
+        "checks": {}
+    },
+    "metrics": {
+        "http_req_connecting": {
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 8.4821,
+            "count": 57173,
+            "avg": 0.004943635982019486
+        },
+        "checks": {
+            "passes": 114246,
+            "fails": 0,
+            "value": 1
+        },
+        "http_reqs": {
+            "count": 57173,
+            "rate": 72.77581697664282
+        },
+        "http_req_duration{name:task_create}": {
+            "p(90)": 3.568,
+            "p(95)": 4.168675,
+            "p(99)": 9.590855000000019,
+            "max": 15.2142,
+            "count": 146,
+            "avg": 2.6371150684931495,
+            "min": 0.6846,
+            "med": 2.35025,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "iterations": {
+            "count": 2882,
+            "rate": 3.6685131885100417
+        },
+        "http_req_receiving": {
+            "count": 57173,
+            "avg": 0.15714960208489998,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0.7256800000000003,
+            "p(95)": 0.9259399999999994,
+            "p(99)": 1.0143,
+            "max": 33.6321
+        },
+        "http_req_duration{name:dashboard_tasks}": {
+            "p(95)": 4.0279099999999985,
+            "p(99)": 6.767068000000016,
+            "max": 26.1928,
+            "count": 2882,
+            "avg": 2.3824205759888994,
+            "min": 0.5015,
+            "med": 2.02865,
+            "p(90)": 3.51074,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_waiting": {
+            "p(95)": 11.210319999999978,
+            "p(99)": 23.793051999999967,
+            "max": 81.9336,
+            "count": 57173,
+            "avg": 3.6881690903048474,
+            "min": 0,
+            "med": 2.5138,
+            "p(90)": 7.398160000000017
+        },
+        "http_req_duration{name:dashboard_notion}": {
+            "p(95)": 14.343879999999986,
+            "p(99)": 22.766543,
+            "max": 52.9782,
+            "count": 2882,
+            "avg": 7.899264191533651,
+            "min": 3.0172,
+            "med": 6.0558,
+            "p(90)": 11.968300000000001,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_duration{name:availability_save}": {
+            "med": 7.8262,
+            "p(90)": 14.23018,
+            "p(95)": 16.716749999999983,
+            "p(99)": 19.473162,
+            "max": 25.63,
+            "count": 223,
+            "avg": 9.27478071748879,
+            "min": 3.8847,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "group_duration": {
+            "min": 1.0253,
+            "med": 63.2167,
+            "p(90)": 2602.7916499999997,
+            "p(95)": 2807.418,
+            "p(99)": 2977.235112,
+            "max": 3045.796,
+            "count": 11674,
+            "avg": 978.5157330135379
+        },
+        "http_req_duration{name:dashboard_workspace}": {
+            "p(99)": 5.2531650000000045,
+            "max": 13.0093,
+            "count": 2882,
+            "avg": 1.43938147120056,
+            "min": 0,
+            "med": 1.313,
+            "p(90)": 2.1680200000000003,
+            "p(95)": 2.794684999999999,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0,
+            "count": 57173
+        },
+        "http_req_duration": {
+            "p(95)": 11.439019999999946,
+            "p(99)": 23.921731999999988,
+            "max": 81.9336,
+            "count": 57173,
+            "avg": 3.85160146047959,
+            "min": 0,
+            "med": 2.6073,
+            "p(90)": 7.513820000000005
+        },
+        "http_req_duration{name:dashboard_meetings}": {
+            "p(99)": 10.544551,
+            "max": 37.9331,
+            "count": 2882,
+            "avg": 3.72925954198474,
+            "min": 0.5033,
+            "med": 4.000299999999999,
+            "p(90)": 5.51482,
+            "p(95)": 6.518984999999999,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_duration{name:dashboard_drive}": {
+            "med": 1.84985,
+            "p(90)": 3.06221,
+            "p(95)": 3.555475,
+            "p(99)": 5.681813000000005,
+            "max": 9.4731,
+            "count": 2882,
+            "avg": 1.9728867800138798,
+            "min": 0,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_duration{name:task_list}": {
+            "avg": 2.763156453851493,
+            "min": 0.5028,
+            "med": 2.51975,
+            "p(90)": 4.007210000000001,
+            "p(95)": 4.706314999999998,
+            "p(99)": 8.065145000000006,
+            "max": 17.4982,
+            "count": 2882,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "vus_max": {
+            "value": 50,
+            "min": 50,
+            "max": 50
+        },
+        "http_req_duration{name:dashboard_progress}": {
+            "p(90)": 7.50361,
+            "p(95)": 8.359325,
+            "p(99)": 13.727620000000002,
+            "max": 33.2581,
+            "count": 2882,
+            "avg": 4.823911832061055,
+            "min": 1.5048,
+            "med": 3.5911,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_duration{name:recommend}": {
+            "p(95)": 30.579679999999996,
+            "p(99)": 41.60085999999998,
+            "max": 81.9336,
+            "count": 2579,
+            "avg": 17.846245172547466,
+            "min": 8.0695,
+            "med": 14.9623,
+            "p(90)": 27.303800000000003,
+            "thresholds": {
+                "p(95)<3000": false
+            }
+        },
+        "data_received": {
+            "count": 346129267,
+            "rate": 440589.7921300533
+        },
+        "iteration_duration": {
+            "count": 2882,
+            "avg": 12072.757787508679,
+            "min": 7031.6291,
+            "med": 11969.69195,
+            "p(90)": 14203.91772,
+            "p(95)": 15085.111309999998,
+            "p(99)": 17664.133310000005,
+            "max": 19735.2945
+        },
+        "data_sent": {
+            "count": 11135231,
+            "rate": 14174.094996740409
+        },
+        "http_req_duration{name:context}": {
+            "p(99)": 13.003737000000008,
+            "max": 30.4601,
+            "count": 2882,
+            "avg": 4.885146634281743,
+            "min": 1.506,
+            "med": 4.186,
+            "p(90)": 7.349130000000001,
+            "p(95)": 8.561549999999999,
+            "thresholds": {
+                "p(95)<5000": false
+            }
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 57173,
+            "thresholds": {
+                "rate<0.01": false,
+                "rate<0.05": false
+            },
+            "value": 0
+        },
+        "http_req_duration{name:dashboard_analyses}": {
+            "avg": 5.686793268563492,
+            "min": 2.0154,
+            "med": 6.046749999999999,
+            "p(90)": 8.1209,
+            "p(95)": 9.228944999999998,
+            "p(99)": 13.728484000000003,
+            "max": 50.9874,
+            "count": 2882,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_duration{name:task_detail}": {
+            "p(99)": 6.189625000000001,
+            "max": 21.5221,
+            "count": 2882,
+            "avg": 1.6402978834142963,
+            "min": 0,
+            "med": 1.51065,
+            "p(90)": 2.50285,
+            "p(95)": 3.0448749999999993,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_duration{name:dashboard_integrations}": {
+            "count": 2882,
+            "avg": 1.81768841082582,
+            "min": 0,
+            "med": 1.8646500000000001,
+            "p(90)": 2.82616,
+            "p(95)": 3.094915,
+            "p(99)": 5.082204000000002,
+            "max": 28.3446,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_duration{name:analysis_detail}": {
+            "count": 2882,
+            "avg": 4.079565822345588,
+            "min": 1.5035,
+            "med": 3.61415,
+            "p(90)": 5.8333900000000005,
+            "p(95)": 7.1114799999999985,
+            "p(99)": 11.668035000000005,
+            "max": 53.0741,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_duration{name:dashboard_todos}": {
+            "p(95)": 4.061565,
+            "p(99)": 6.523519,
+            "max": 36.8854,
+            "count": 2882,
+            "avg": 2.3670611380985402,
+            "min": 0,
+            "med": 2.46525,
+            "p(90)": 3.56489,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "vus": {
+            "value": 1,
+            "min": 0,
+            "max": 50
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 3.85160146047959,
+            "min": 0,
+            "med": 2.6073,
+            "p(90)": 7.513820000000005,
+            "p(95)": 11.439019999999946,
+            "p(99)": 23.921731999999988,
+            "max": 81.9336,
+            "count": 57173
+        },
+        "http_req_duration{name:meeting_detail}": {
+            "med": 3.0200500000000003,
+            "p(90)": 4.85639,
+            "p(95)": 5.959434999999999,
+            "p(99)": 10.158015,
+            "max": 29.1796,
+            "count": 2882,
+            "avg": 3.334081956974319,
+            "min": 0.5098,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_duration{name:dashboard_suggestions}": {
+            "med": 1.08745,
+            "p(90)": 2.07351,
+            "p(95)": 2.5002799999999987,
+            "p(99)": 4.015809000000001,
+            "max": 27.2145,
+            "count": 2882,
+            "avg": 1.3377563844552414,
+            "min": 0,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_duration{name:dashboard_due_tasks}": {
+            "max": 27.548,
+            "count": 2882,
+            "avg": 2.1891842123525325,
+            "min": 0.5018,
+            "med": 1.9993,
+            "p(90)": 3.3740000000000014,
+            "p(95)": 3.9121599999999983,
+            "p(99)": 6.4749620000000006,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_blocked": {
+            "avg": 0.007578843160232978,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 8.4993,
+            "count": 57173
+        },
+        "http_req_duration{name:availability_me}": {
+            "max": 46.0001,
+            "count": 2153,
+            "avg": 1.9014921969345113,
+            "min": 0,
+            "med": 1.5267,
+            "p(90)": 3.0414,
+            "p(95)": 3.7682399999999965,
+            "p(99)": 7.201096000000008,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_duration{name:dashboard_members}": {
+            "p(99)": 7.057940000000005,
+            "max": 20.3908,
+            "count": 2882,
+            "avg": 2.3550493407356,
+            "min": 0.5028,
+            "med": 2,
+            "p(90)": 3.6555600000000004,
+            "p(95)": 4.34979,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_duration{name:dashboard_slack}": {
+            "min": 0.5028,
+            "med": 3.213,
+            "p(90)": 4.8676200000000005,
+            "p(95)": 5.9226249999999965,
+            "p(99)": 10.625332000000002,
+            "max": 50.8715,
+            "count": 2882,
+            "avg": 3.331328868841086,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_sending": {
+            "max": 8.4005,
+            "count": 57173,
+            "avg": 0.006282768089832605,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0
+        },
+        "http_req_duration{name:task_update}": {
+            "med": 2.1776,
+            "p(90)": 3.3969,
+            "p(95)": 4.429925,
+            "p(99)": 7.475215000000008,
+            "max": 9.024,
+            "count": 146,
+            "avg": 2.4773260273972597,
+            "min": 0.5027,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        }
+    },
+    "setup_data": {
+        "sessions": [
+            {
+                "sid": "E7474AE760A75CE30063E43F3F4396F6",
+                "userId": 1
+            },
+            {
+                "sid": "32A22F7AC99C12CDDA2DDBEADFDDEF74",
+                "userId": 2
+            },
+            {
+                "sid": "BCE2809783E3E484ED9433524103D76A",
+                "userId": 3
+            },
+            {
+                "sid": "013E613E3CCC9564733662F5183FC18A",
+                "userId": 4
+            },
+            {
+                "sid": "D1EE68F798A7419B11AA20FF62ED45C6",
+                "userId": 5
+            },
+            {
+                "sid": "DE850B3908D662D9512B7178EEA8E341",
+                "userId": 6
+            },
+            {
+                "sid": "E514DB79C5BDF1D94029A260262AB188",
+                "userId": 7
+            },
+            {
+                "sid": "6DDA520527D44291D2299E649B7DF93D",
+                "userId": 8
+            },
+            {
+                "sid": "62370F9330BE8EF1DF1647B66FF3A1C5",
+                "userId": 9
+            },
+            {
+                "sid": "BFE505CCBAD4B015420BA7ED9B6A7062",
+                "userId": 10
+            },
+            {
+                "sid": "A8B291DF4F13952FA3182CADB6071422",
+                "userId": 11
+            },
+            {
+                "sid": "99D73F6BA9DDCBB21BE0F439DA8EDAA9",
+                "userId": 12
+            },
+            {
+                "sid": "32BB633C2C1AE903B5DD14B74E71697A",
+                "userId": 13
+            },
+            {
+                "sid": "15533C93DBC56EBB134DB5A85B788DEF",
+                "userId": 14
+            },
+            {
+                "sid": "0A24C9637AA8FC8C36E91F82A12530C7",
+                "userId": 15
+            },
+            {
+                "sid": "E6CC2C7286E6A68D01CD42E6035EC17E",
+                "userId": 16
+            },
+            {
+                "sid": "A685901BC817A7C58571DDD0E07177FE",
+                "userId": 17
+            },
+            {
+                "sid": "7C17F5F262BEA4333055CAC63AB39EDE",
+                "userId": 18
+            },
+            {
+                "sid": "D944A032924A4EC2C5F6D9B1841152CB",
+                "userId": 19
+            },
+            {
+                "userId": 20,
+                "sid": "E5CA9839B1664D5C9302921A5DB7933E"
+            },
+            {
+                "sid": "EECD78CC6060C11E4CC194ED604C456F",
+                "userId": 21
+            },
+            {
+                "sid": "B300F001AA333B31AEE7744789ABC45D",
+                "userId": 22
+            },
+            {
+                "sid": "3680C1B1CA7DC07CB3E42AC5ACE746C2",
+                "userId": 23
+            },
+            {
+                "sid": "414352735C44678947E17DF3FDA81ACA",
+                "userId": 24
+            },
+            {
+                "sid": "E5015B0C817E2959824D0052E21E8590",
+                "userId": 25
+            },
+            {
+                "sid": "8E4EA84275F4DB2082069BA8BFD96587",
+                "userId": 26
+            },
+            {
+                "sid": "925441BEBEC90C829A144A8F7B80B6A4",
+                "userId": 27
+            },
+            {
+                "sid": "4C8E2D3A3A093487B7CDA1E2146493B9",
+                "userId": 28
+            },
+            {
+                "sid": "59E1D7AD3D9A3393353D8D39598D3B2E",
+                "userId": 29
+            },
+            {
+                "sid": "38E72C9F59C36CCB57AE933925887F42",
+                "userId": 30
+            },
+            {
+                "sid": "5A4A42983FAB0E519F36A38D5D4F3360",
+                "userId": 31
+            },
+            {
+                "sid": "831471980A365C3DFFA8126E16384176",
+                "userId": 32
+            },
+            {
+                "userId": 33,
+                "sid": "2C464A017F32459C4BAF8084A3D64B4B"
+            },
+            {
+                "sid": "0BB2C5466E1989E1AEB859B66140A31E",
+                "userId": 34
+            },
+            {
+                "sid": "CC4E652F7D653E532074DC53ABFDB81F",
+                "userId": 35
+            },
+            {
+                "sid": "5A53661CDAD8D332DD2E6B018169AB42",
+                "userId": 36
+            },
+            {
+                "sid": "406F09668BC40C2E96AF8FBD726EDC9C",
+                "userId": 37
+            },
+            {
+                "sid": "39B373E65FD2C430550F4A7321EB7C70",
+                "userId": 38
+            },
+            {
+                "sid": "15FC535D4ED62530AFF0E18C66E8B4A3",
+                "userId": 39
+            },
+            {
+                "sid": "84E223B375FCA1D26C3113B3FB298BAC",
+                "userId": 40
+            },
+            {
+                "sid": "4FDD89BF2319AB3FC16212477C705C73",
+                "userId": 41
+            },
+            {
+                "userId": 42,
+                "sid": "E5A583BAEAC23415BF932A609174234E"
+            },
+            {
+                "sid": "2D95133E4AD9A10A1F9378123D6319C5",
+                "userId": 43
+            },
+            {
+                "sid": "80DB03B0BB45DF0571F040544A4D1F00",
+                "userId": 44
+            },
+            {
+                "sid": "30CDC760F7A043A7968ADAB44550B89D",
+                "userId": 45
+            },
+            {
+                "sid": "910B6E54967F3B79A06410D9D4EF4044",
+                "userId": 46
+            },
+            {
+                "sid": "0F6516966407D1F32F0517619BF7864B",
+                "userId": 47
+            },
+            {
+                "sid": "26F38E42A3406C850B2640A0A4AF26B8",
+                "userId": 48
+            },
+            {
+                "sid": "EE217159B2810F2560E1706D6EA1E0B2",
+                "userId": 49
+            },
+            {
+                "userId": 50,
+                "sid": "2E720BC75DC60B9AAC63739DC0618482"
+            }
+        ]
+    }
+}

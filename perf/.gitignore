@@ -1,0 +1,4 @@
+playwright/node_modules/
+playwright/test-results/
+results/*.log
+results/.monitor_stop

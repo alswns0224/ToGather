@@ -52,3 +52,12 @@ tasks.named('test') {
 tasks.named('bootTestRun') {
     mainClass = 'com.togather.LocalTogatherApplication'
 }
+
+// 성능 시험 전용 (perf/load-test 브랜치에만): 별도 내장 DB(54330) + perf 프로필
+tasks.register('bootPerfRun', org.springframework.boot.gradle.tasks.run.BootRun) {
+    group = 'application'
+    mainClass = 'com.togather.PerfTogatherApplication'
+    classpath = sourceSets.test.runtimeClasspath
+    minHeapSize = '512m'
+    maxHeapSize = '2g'
+}

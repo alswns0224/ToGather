@@ -1,0 +1,166 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\qoralswns\\Desktop\\ToGather\\perf\\playwright\\node_modules\\@playwright\\test\\cli.js",
+      "test"
+    ],
+    "configFile": "C:\\Users\\qoralswns\\Desktop\\ToGather\\perf\\playwright\\playwright.config.ts",
+    "rootDir": "C:/Users/qoralswns/Desktop/ToGather/perf/playwright",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/qoralswns/Desktop/ToGather/perf/playwright/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/qoralswns/Desktop/ToGather/perf/playwright",
+        "testIgnore": [],
+        "testMatch": [
+          "p1_*.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\qoralswns\\Desktop\\ToGather\\perf\\playwright\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "C:\\Users\\qoralswns\\Desktop\\ToGather\\perf\\playwright",
+        "snapshotDir": "C:\\Users\\qoralswns\\Desktop\\ToGather\\perf\\playwright",
+        "testIgnore": [],
+        "testMatch": "p1_*.spec.ts",
+        "timeout": 30000,
+        "use": {
+          "browserName": "chromium",
+          "headless": true
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../results/p1_playwright_report.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "p1_pages.spec.ts",
+      "file": "p1_pages.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "P1 페이지 로딩",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5910,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "워크스페이스 목록: 첫 방문 128ms, 반복 p50 47ms p95 61ms\n"
+                    },
+                    {
+                      "text": "대시보드: 첫 방문 171ms, 반복 p50 63ms p95 108ms\n"
+                    },
+                    {
+                      "text": "팀 작업 목록: 첫 방문 189ms, 반복 p50 55ms p95 67ms\n"
+                    },
+                    {
+                      "text": "팀 작업 상세: 첫 방문 196ms, 반복 p50 56ms p95 66ms\n"
+                    },
+                    {
+                      "text": "회의 목록: 첫 방문 189ms, 반복 p50 51ms p95 64ms\n"
+                    },
+                    {
+                      "text": "회의 상세: 첫 방문 313ms, 반복 p50 60ms p95 114ms\n"
+                    },
+                    {
+                      "text": "논의 정리 결과: 첫 방문 190ms, 반복 p50 55ms p95 68ms\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-29T08:42:36.047Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a5fad06d81fb50fe1aa1-b9a4f0074bfac2c729e1",
+          "file": "p1_pages.spec.ts",
+          "line": 43,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-29T08:42:35.780Z",
+    "duration": 6383.614,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

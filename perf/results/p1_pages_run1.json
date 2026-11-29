@@ -1,0 +1,156 @@
+[
+  {
+    "name": "워크스페이스 목록",
+    "path": "/workspaces",
+    "firstMs": 2940,
+    "repeatMs": [
+      53,
+      49,
+      66,
+      49,
+      47,
+      48,
+      47,
+      45,
+      48,
+      49
+    ],
+    "p50": 48,
+    "p95": 66,
+    "max": 66,
+    "firstDcl": 2844,
+    "firstLoad": 2846
+  },
+  {
+    "name": "대시보드",
+    "path": "/workspaces/1/home",
+    "firstMs": 210,
+    "repeatMs": [
+      102,
+      108,
+      109,
+      109,
+      109,
+      108,
+      110,
+      108,
+      54,
+      54
+    ],
+    "p50": 108,
+    "p95": 110,
+    "max": 110,
+    "firstDcl": 82,
+    "firstLoad": 84
+  },
+  {
+    "name": "팀 작업 목록",
+    "path": "/workspaces/1/tasks",
+    "firstMs": 201,
+    "repeatMs": [
+      72,
+      55,
+      55,
+      57,
+      65,
+      55,
+      55,
+      59,
+      50,
+      58
+    ],
+    "p50": 55,
+    "p95": 72,
+    "max": 72,
+    "firstDcl": 69,
+    "firstLoad": 71
+  },
+  {
+    "name": "팀 작업 상세",
+    "path": "/workspaces/1/tasks/7",
+    "firstMs": 187,
+    "repeatMs": [
+      54,
+      51,
+      50,
+      50,
+      49,
+      52,
+      49,
+      59,
+      74,
+      51
+    ],
+    "p50": 51,
+    "p95": 74,
+    "max": 74,
+    "firstDcl": 62,
+    "firstLoad": 63
+  },
+  {
+    "name": "회의 목록",
+    "path": "/workspaces/1/meetings",
+    "firstMs": 195,
+    "repeatMs": [
+      51,
+      52,
+      49,
+      50,
+      51,
+      51,
+      65,
+      59,
+      56,
+      49
+    ],
+    "p50": 51,
+    "p95": 65,
+    "max": 65,
+    "firstDcl": 84,
+    "firstLoad": 85
+  },
+  {
+    "name": "회의 상세",
+    "path": "/workspaces/1/meetings/1",
+    "firstMs": 230,
+    "repeatMs": [
+      111,
+      109,
+      109,
+      61,
+      68,
+      63,
+      55,
+      56,
+      59,
+      53
+    ],
+    "p50": 61,
+    "p95": 111,
+    "max": 111,
+    "firstDcl": 73,
+    "firstLoad": 74
+  },
+  {
+    "name": "논의 정리 결과",
+    "path": "/workspaces/1/slack/analysis/1",
+    "firstMs": 182,
+    "repeatMs": [
+      55,
+      62,
+      50,
+      51,
+      57,
+      64,
+      51,
+      49,
+      59,
+      56
+    ],
+    "p50": 55,
+    "p95": 64,
+    "max": 64,
+    "firstDcl": 67,
+    "firstLoad": 68
+  }
+]

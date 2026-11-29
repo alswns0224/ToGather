@@ -1,0 +1,119 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: p3_analysis.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 5 max VUs, 10m30s max duration (incl. graceful stop):
+              * analysis: 1 iterations for each of 5 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+
+running (00m01.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m01.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m02.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m02.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m03.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m03.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m04.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m04.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m05.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m05.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m06.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m06.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m07.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m07.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m08.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m08.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m09.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m09.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m10.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m10.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m11.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m11.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m12.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m12.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m13.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m13.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m14.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m14.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m15.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m15.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m16.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m16.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m17.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m17.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m18.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m18.0s/10m0s  0/5 iters, 1 per VU
+
+running (00m19.0s), 5/5 VUs, 0 complete and 0 interrupted iterations
+analysis   [   0% ] 5 VUs  00m19.0s/10m0s  0/5 iters, 1 per VU
+time="2026-11-29T17:48:42+09:00" level=info msg="P3 thread=61 ms=19692 result=REVIEWING" source=console
+time="2026-11-29T17:48:42+09:00" level=info msg="P3 thread=65 ms=19823 result=REVIEWING" source=console
+
+running (00m20.0s), 3/5 VUs, 2 complete and 0 interrupted iterations
+analysis   [  40% ] 5 VUs  00m20.0s/10m0s  2/5 iters, 1 per VU
+time="2026-11-29T17:48:42+09:00" level=info msg="P3 thread=62 ms=20401 result=REVIEWING" source=console
+time="2026-11-29T17:48:42+09:00" level=info msg="P3 thread=64 ms=20401 result=REVIEWING" source=console
+time="2026-11-29T17:48:42+09:00" level=info msg="P3 thread=63 ms=20403 result=REVIEWING" source=console
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:analysis}
+    ✓ 'p(95)<30000' p(95)=20.4s
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 10      0.489492/s
+    checks_succeeded...: 100.00% 10 out of 10
+    checks_failed......: 0.00%   0 out of 10
+
+    ✓ analysis 200
+    ✓ analysis 30s 이내
+
+    HTTP
+    http_req_duration..............: avg=1.83s  min=0s     med=0s    p(90)=1.5ms p(95)=19.99s p(99)=20.4s max=20.4s count=55
+      { expected_response:true }...: avg=1.83s  min=0s     med=0s    p(90)=1.5ms p(95)=19.99s p(99)=20.4s max=20.4s count=55
+      { name:analysis }............: avg=20.14s min=19.69s med=20.4s p(90)=20.4s p(95)=20.4s  p(99)=20.4s max=20.4s count=5 
+    http_req_failed................: 0.00%  0 out of 55
+    http_reqs......................: 55     2.692207/s
+
+    EXECUTION
+    iteration_duration.............: avg=20.14s min=19.71s med=20.4s p(90)=20.4s p(95)=20.4s  p(99)=20.4s max=20.4s count=5 
+    iterations.....................: 5      0.244746/s
+    vus............................: 3      min=3       max=5
+    vus_max........................: 5      min=5       max=5
+
+    NETWORK
+    data_received..................: 47 kB  2.3 kB/s
+    data_sent......................: 8.7 kB 426 B/s
+
+
+
+
+running (00m20.4s), 0/5 VUs, 5 complete and 0 interrupted iterations
+analysis ✓ [ 100% ] 5 VUs  00m20.4s/10m0s  5/5 iters, 1 per VU

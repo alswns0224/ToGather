@@ -1,0 +1,373 @@
+{
+    "metrics": {
+        "http_req_receiving": {
+            "count": 8208,
+            "avg": 0.12496273148148153,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0.6089700000000002,
+            "p(95)": 0.9672249999999999,
+            "p(99)": 1.0377230000000004,
+            "max": 10.9941
+        },
+        "iteration_duration": {
+            "min": 1013.3881,
+            "med": 2020.0489,
+            "p(90)": 2818.1521300000004,
+            "p(95)": 2918.7593749999996,
+            "p(99)": 3000.030939,
+            "max": 3049.175,
+            "count": 8158,
+            "avg": 2025.1873190487904
+        },
+        "http_reqs": {
+            "count": 8208,
+            "rate": 22.63334407986092
+        },
+        "http_req_blocked": {
+            "max": 8.4418,
+            "count": 8208,
+            "avg": 0.01262268518518518,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0.504093
+        },
+        "data_sent": {
+            "count": 1790514,
+            "rate": 4937.295253631591
+        },
+        "vus_max": {
+            "value": 50,
+            "min": 50,
+            "max": 50
+        },
+        "http_req_duration{name:recommend}": {
+            "count": 8158,
+            "avg": 19.306245636185277,
+            "min": 8.0108,
+            "med": 19.5505,
+            "p(90)": 27.824130000000004,
+            "p(95)": 32.042044999999995,
+            "p(99)": 42.79116000000003,
+            "max": 77.5785,
+            "thresholds": {
+                "p(95)<3000": false
+            }
+        },
+        "http_req_duration": {
+            "p(95)": 31.958814999999994,
+            "p(99)": 42.74638300000001,
+            "max": 77.5785,
+            "count": 8208,
+            "avg": 19.191828874268943,
+            "min": 0,
+            "med": 19.441850000000002,
+            "p(90)": 27.79014
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 8208,
+            "thresholds": {
+                "rate<0.01": false,
+                "rate<0.05": false
+            },
+            "value": 0
+        },
+        "http_req_sending": {
+            "avg": 0.012358759746588696,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0.505493,
+            "max": 14.5692,
+            "count": 8208
+        },
+        "data_received": {
+            "count": 73096766,
+            "rate": 201562.40935710026
+        },
+        "checks": {
+            "passes": 16316,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(90)": 27.79014,
+            "p(95)": 31.958814999999994,
+            "p(99)": 42.74638300000001,
+            "max": 77.5785,
+            "count": 8208,
+            "avg": 19.191828874268943,
+            "min": 0,
+            "med": 19.441850000000002
+        },
+        "http_req_waiting": {
+            "max": 77.5785,
+            "count": 8208,
+            "avg": 19.054507383040836,
+            "min": 0,
+            "med": 19.33445,
+            "p(90)": 27.64617,
+            "p(95)": 31.715024999999986,
+            "p(99)": 42.60788800000005
+        },
+        "vus": {
+            "value": 5,
+            "min": 0,
+            "max": 50
+        },
+        "iterations": {
+            "count": 8158,
+            "rate": 22.495470395163913
+        },
+        "http_req_connecting": {
+            "count": 8208,
+            "avg": 0.007174549220272905,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 7.8662
+        },
+        "http_req_tls_handshaking": {
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0,
+            "count": 8208,
+            "avg": 0
+        }
+    },
+    "setup_data": {
+        "sessions": [
+            {
+                "userId": 1,
+                "sid": "B9AF61F7403A0673A53E5AE401612490"
+            },
+            {
+                "sid": "BE337F3F95B3FB6E025B88D9611CE1C7",
+                "userId": 2
+            },
+            {
+                "sid": "60946BB4F6BDA1E2D654ABAEE356E409",
+                "userId": 3
+            },
+            {
+                "sid": "F889C8017EDF9539605442C835060764",
+                "userId": 4
+            },
+            {
+                "sid": "7386C0CAEADEA0F40C334F0C0422225E",
+                "userId": 5
+            },
+            {
+                "sid": "BDFBF0DB6E98DA7990774A2E1A75D6F3",
+                "userId": 6
+            },
+            {
+                "sid": "218A7202454F7145F58BEA471A374AA8",
+                "userId": 7
+            },
+            {
+                "sid": "086C90AE8206C9B9F7925D671D48FDF4",
+                "userId": 8
+            },
+            {
+                "userId": 9,
+                "sid": "6C874FB8195B907C0DD7704135745C7D"
+            },
+            {
+                "userId": 10,
+                "sid": "26FF75611259C5D6C4696D50429965D3"
+            },
+            {
+                "sid": "BBF2F63E874990B91F9DB85CE25DD95E",
+                "userId": 11
+            },
+            {
+                "sid": "E296813F2CF46832D5D747C4EC8C2693",
+                "userId": 12
+            },
+            {
+                "userId": 13,
+                "sid": "F200604A4C3E1B99F157DA606C0129A0"
+            },
+            {
+                "sid": "B6BE0131DD9BE0EF01BC306C2621F8C4",
+                "userId": 14
+            },
+            {
+                "sid": "62A30050B9B56C6B82826CB0B32C753A",
+                "userId": 15
+            },
+            {
+                "sid": "9E4563EA4E9D558348798D802045CBD7",
+                "userId": 16
+            },
+            {
+                "sid": "7468B572A1CD7C4E196302967B97F029",
+                "userId": 17
+            },
+            {
+                "sid": "0431B9A885FCC3FC8539A905C5E5B0B0",
+                "userId": 18
+            },
+            {
+                "sid": "48317EF53C2B2ACC46B2B8191A0847A1",
+                "userId": 19
+            },
+            {
+                "sid": "E9964234AC35AFE5FDDB5B1B48784DF7",
+                "userId": 20
+            },
+            {
+                "sid": "1B095BDD3D3B1EA6B142A29B2E647777",
+                "userId": 21
+            },
+            {
+                "sid": "5D578971555D945EAC1F408BBC9EA5AE",
+                "userId": 22
+            },
+            {
+                "sid": "97DA251035B757945737B44085440275",
+                "userId": 23
+            },
+            {
+                "sid": "B1FFA6545BD1D472CD56D74EACB4E331",
+                "userId": 24
+            },
+            {
+                "sid": "81B7AC5A9B96BF3A02E833CD54D55654",
+                "userId": 25
+            },
+            {
+                "sid": "39055F21A3AD487964F848CD3C021E5C",
+                "userId": 26
+            },
+            {
+                "sid": "23F01BB10DEF5CED6CEDB3A2A84CD7C4",
+                "userId": 27
+            },
+            {
+                "sid": "50DFF7B5589D4CA2B9E1F55D7C03F136",
+                "userId": 28
+            },
+            {
+                "sid": "AF8F0ADAE511EA9653BEF7AA1827622E",
+                "userId": 29
+            },
+            {
+                "sid": "D33235BB32AD751923D50927462671D0",
+                "userId": 30
+            },
+            {
+                "sid": "2192B0D43A6D7C807E76AB8C11C4DA76",
+                "userId": 31
+            },
+            {
+                "sid": "2FB7FB44BE2F1FF0A8894116CD2D07FF",
+                "userId": 32
+            },
+            {
+                "sid": "B33CBDE8DAD55B7BE460C3D07D051109",
+                "userId": 33
+            },
+            {
+                "sid": "522367B28B31F0C2C233A6879B6F4DD7",
+                "userId": 34
+            },
+            {
+                "sid": "1199BA5CDC94A4FD4A92274E58158A82",
+                "userId": 35
+            },
+            {
+                "sid": "6900180A4923F2803D372EC139D51D0D",
+                "userId": 36
+            },
+            {
+                "sid": "DAE09D9042B38881C5EE815FA4CBDD00",
+                "userId": 37
+            },
+            {
+                "sid": "8A79E2DFF2ED3E2B89320E1ADE9F8635",
+                "userId": 38
+            },
+            {
+                "sid": "A61CD1592508C6AFAAEB17475FFD2B29",
+                "userId": 39
+            },
+            {
+                "sid": "079D0134CC93CB1973B5722D770E1DAB",
+                "userId": 40
+            },
+            {
+                "sid": "3DA1768AC3E934A4C5244D5BABA27538",
+                "userId": 41
+            },
+            {
+                "sid": "622B6C896E9E7FBBE7D1B2284EBAB980",
+                "userId": 42
+            },
+            {
+                "sid": "D2FE4CE8672650BE10359632CB3F8BCF",
+                "userId": 43
+            },
+            {
+                "sid": "B34191E65F0AC5B3C17FD532C16A3113",
+                "userId": 44
+            },
+            {
+                "sid": "F2A3C05C2D4F40BF94AE4E5784951619",
+                "userId": 45
+            },
+            {
+                "sid": "0B3C64B95D7FAA92BE9CCF194AD49CDE",
+                "userId": 46
+            },
+            {
+                "sid": "50C0A215A5FA3B7CC9625D4F8E280828",
+                "userId": 47
+            },
+            {
+                "sid": "50B3F5BDA8C26E70EB1F254ED1E79534",
+                "userId": 48
+            },
+            {
+                "sid": "C94BED6A0F2DF9B4128D19876373E59E",
+                "userId": 49
+            },
+            {
+                "sid": "6B59F6FD42A77840027D2BCCFAB11D08",
+                "userId": 50
+            }
+        ]
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+            "recommend 2xx": {
+                "name": "recommend 2xx",
+                "path": "::recommend 2xx",
+                "id": "7bee208499da9eee8edd8e60401f3d1f",
+                "passes": 8158,
+                "fails": 0
+            },
+            "recommend {data}": {
+                "path": "::recommend {data}",
+                "id": "21990c671bb20b70b1d6cc23ebd74eb7",
+                "passes": 8158,
+                "fails": 0,
+                "name": "recommend {data}"
+            }
+        }
+    }
+}

@@ -1,0 +1,185 @@
+# 서버 로그 발췌 (WARN·ERROR, 시작·종료). 원본 server.log는 커밋하지 않는다.
+server_nopool.log:2026-11-29T15:17:20.295+09:00  INFO 1236 --- [togather] [           main] com.togather.TogatherApplication         : Started TogatherApplication in 6.63 seconds (process running for 6.935)
+server.log:2026-11-29T16:32:14.844+09:00  INFO 3484 --- [togather] [           main] com.zaxxer.hikari.HikariDataSource       : perf - Starting...
+server.log:2026-11-29T16:32:14.888+09:00  INFO 3484 --- [togather] [           main] com.zaxxer.hikari.HikariDataSource       : perf - Start completed.
+server.log:2026-11-29T16:32:18.533+09:00  INFO 3484 --- [togather] [           main] com.togather.TogatherApplication         : Started TogatherApplication in 6.292 seconds (process running for 6.639)
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-39] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-70] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-54] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-69] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-71] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-72] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-99] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-41] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [o-8080-exec-112] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-57] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [o-8080-exec-101] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-44] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-74] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [o-8080-exec-102] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-38] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-46] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-40] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-95] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-67] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-45] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-42] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-43] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [o-8080-exec-100] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [nio-8080-exec-3] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [o-8080-exec-103] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-97] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [nio-8080-exec-2] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [o-8080-exec-105] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [o-8080-exec-109] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-32] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-80] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-55] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-49] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-87] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [o-8080-exec-104] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-53] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-84] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-51] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [nio-8080-exec-7] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-93] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:10.048+09:00  WARN 3484 --- [togather] [nio-8080-exec-7] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-63] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.977+09:00 ERROR 3484 --- [togather] [io-8080-exec-50] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-76] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-37] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-35] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-90] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-31] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-77] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-79] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-82] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-47] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [o-8080-exec-110] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [o-8080-exec-108] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-58] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-86] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-56] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-88] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-94] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-81] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-11] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-73] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-68] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-59] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-34] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-83] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-98] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-65] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-36] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [nio-8080-exec-9] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [o-8080-exec-106] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-75] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-96] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [o-8080-exec-111] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-91] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-62] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-52] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-64] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-29] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [o-8080-exec-107] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-89] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-78] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-92] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-48] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [nio-8080-exec-1] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-85] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.985+09:00 ERROR 3484 --- [togather] [io-8080-exec-66] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-60] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:09.984+09:00 ERROR 3484 --- [togather] [io-8080-exec-61] c.t.c.exception.GlobalExceptionHandler   : Unhandled exception
+server.log:2026-11-29T17:43:10.028+09:00  WARN 3484 --- [togather] [io-8080-exec-39] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.028+09:00  WARN 3484 --- [togather] [io-8080-exec-70] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.030+09:00  WARN 3484 --- [togather] [io-8080-exec-54] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.031+09:00  WARN 3484 --- [togather] [io-8080-exec-69] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.031+09:00  WARN 3484 --- [togather] [io-8080-exec-71] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.032+09:00  WARN 3484 --- [togather] [io-8080-exec-72] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.032+09:00  WARN 3484 --- [togather] [io-8080-exec-99] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.033+09:00  WARN 3484 --- [togather] [io-8080-exec-41] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.033+09:00  WARN 3484 --- [togather] [o-8080-exec-112] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.034+09:00  WARN 3484 --- [togather] [io-8080-exec-57] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.034+09:00  WARN 3484 --- [togather] [o-8080-exec-101] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.034+09:00  WARN 3484 --- [togather] [io-8080-exec-44] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.034+09:00  WARN 3484 --- [togather] [io-8080-exec-74] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.035+09:00  WARN 3484 --- [togather] [o-8080-exec-102] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.035+09:00  WARN 3484 --- [togather] [io-8080-exec-38] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.036+09:00  WARN 3484 --- [togather] [io-8080-exec-46] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.036+09:00  WARN 3484 --- [togather] [io-8080-exec-40] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.037+09:00  WARN 3484 --- [togather] [io-8080-exec-95] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.037+09:00  WARN 3484 --- [togather] [io-8080-exec-67] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.037+09:00  WARN 3484 --- [togather] [io-8080-exec-45] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.039+09:00  WARN 3484 --- [togather] [io-8080-exec-42] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.039+09:00  WARN 3484 --- [togather] [io-8080-exec-43] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.039+09:00  WARN 3484 --- [togather] [o-8080-exec-100] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.040+09:00  WARN 3484 --- [togather] [nio-8080-exec-3] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.040+09:00  WARN 3484 --- [togather] [o-8080-exec-103] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.041+09:00  WARN 3484 --- [togather] [io-8080-exec-97] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.043+09:00  WARN 3484 --- [togather] [nio-8080-exec-2] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.043+09:00  WARN 3484 --- [togather] [o-8080-exec-105] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.044+09:00  WARN 3484 --- [togather] [o-8080-exec-109] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.044+09:00  WARN 3484 --- [togather] [io-8080-exec-32] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.045+09:00  WARN 3484 --- [togather] [io-8080-exec-80] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.045+09:00  WARN 3484 --- [togather] [io-8080-exec-55] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.046+09:00  WARN 3484 --- [togather] [io-8080-exec-49] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.046+09:00  WARN 3484 --- [togather] [io-8080-exec-87] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.046+09:00  WARN 3484 --- [togather] [o-8080-exec-104] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.047+09:00  WARN 3484 --- [togather] [io-8080-exec-53] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.047+09:00  WARN 3484 --- [togather] [io-8080-exec-84] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.048+09:00  WARN 3484 --- [togather] [io-8080-exec-51] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.049+09:00  WARN 3484 --- [togather] [io-8080-exec-93] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.050+09:00  WARN 3484 --- [togather] [io-8080-exec-63] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.050+09:00  WARN 3484 --- [togather] [io-8080-exec-50] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.050+09:00  WARN 3484 --- [togather] [io-8080-exec-76] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.051+09:00  WARN 3484 --- [togather] [io-8080-exec-37] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.051+09:00  WARN 3484 --- [togather] [io-8080-exec-35] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.052+09:00  WARN 3484 --- [togather] [io-8080-exec-90] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.053+09:00  WARN 3484 --- [togather] [io-8080-exec-31] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.053+09:00  WARN 3484 --- [togather] [io-8080-exec-77] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.054+09:00  WARN 3484 --- [togather] [io-8080-exec-79] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.054+09:00  WARN 3484 --- [togather] [io-8080-exec-82] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.055+09:00  WARN 3484 --- [togather] [io-8080-exec-47] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.055+09:00  WARN 3484 --- [togather] [o-8080-exec-110] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.056+09:00  WARN 3484 --- [togather] [o-8080-exec-108] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.056+09:00  WARN 3484 --- [togather] [io-8080-exec-58] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.057+09:00  WARN 3484 --- [togather] [io-8080-exec-86] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.057+09:00  WARN 3484 --- [togather] [io-8080-exec-56] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.058+09:00  WARN 3484 --- [togather] [io-8080-exec-88] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.058+09:00  WARN 3484 --- [togather] [io-8080-exec-94] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.059+09:00  WARN 3484 --- [togather] [io-8080-exec-81] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.059+09:00  WARN 3484 --- [togather] [io-8080-exec-11] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.059+09:00  WARN 3484 --- [togather] [io-8080-exec-73] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.060+09:00  WARN 3484 --- [togather] [io-8080-exec-68] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.060+09:00  WARN 3484 --- [togather] [io-8080-exec-59] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.061+09:00  WARN 3484 --- [togather] [io-8080-exec-34] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.061+09:00  WARN 3484 --- [togather] [io-8080-exec-83] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.062+09:00  WARN 3484 --- [togather] [io-8080-exec-98] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.062+09:00  WARN 3484 --- [togather] [io-8080-exec-65] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.063+09:00  WARN 3484 --- [togather] [io-8080-exec-36] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.063+09:00  WARN 3484 --- [togather] [nio-8080-exec-9] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.063+09:00  WARN 3484 --- [togather] [o-8080-exec-106] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.064+09:00  WARN 3484 --- [togather] [io-8080-exec-75] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.064+09:00  WARN 3484 --- [togather] [io-8080-exec-96] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.065+09:00  WARN 3484 --- [togather] [o-8080-exec-111] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.065+09:00  WARN 3484 --- [togather] [io-8080-exec-91] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.066+09:00  WARN 3484 --- [togather] [io-8080-exec-62] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.067+09:00  WARN 3484 --- [togather] [io-8080-exec-52] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.067+09:00  WARN 3484 --- [togather] [io-8080-exec-64] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.067+09:00  WARN 3484 --- [togather] [io-8080-exec-29] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.068+09:00  WARN 3484 --- [togather] [o-8080-exec-107] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.068+09:00  WARN 3484 --- [togather] [io-8080-exec-89] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.069+09:00  WARN 3484 --- [togather] [io-8080-exec-78] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.069+09:00  WARN 3484 --- [togather] [io-8080-exec-92] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.070+09:00  WARN 3484 --- [togather] [io-8080-exec-48] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.070+09:00  WARN 3484 --- [togather] [nio-8080-exec-1] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.070+09:00  WARN 3484 --- [togather] [io-8080-exec-85] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.071+09:00  WARN 3484 --- [togather] [io-8080-exec-66] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.071+09:00  WARN 3484 --- [togather] [io-8080-exec-60] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:43:10.072+09:00  WARN 3484 --- [togather] [io-8080-exec-61] .m.m.a.ExceptionHandlerExceptionResolver : Failure in @ExceptionHandler com.togather.common.exception.GlobalExceptionHandler#handleUnexpected(Exception)
+server.log:2026-11-29T17:44:54.894+09:00  WARN 3484 --- [togather] [io-8080-exec-70] com.togather.common.ai.GeminiClient      : Gemini generateContent 실패: RestClientException(SocketTimeoutException), elapsedMs=60048, attempt=1
+server.log:2026-11-29T17:44:54.896+09:00  WARN 3484 --- [togather] [io-8080-exec-70] c.t.analysis.service.AnalysisService     : 논의 분석 실패: workspaceId=1, analysisId=69, error=AI_CALL_FAILED
+server.log:2026-11-29T17:47:31.612+09:00  WARN 3484 --- [togather] [io-8080-exec-29] com.togather.common.ai.GeminiClient      : Gemini generateContent 실패: RestClientException(SocketTimeoutException), elapsedMs=60044, attempt=1
+server.log:2026-11-29T17:47:31.614+09:00  WARN 3484 --- [togather] [io-8080-exec-29] c.t.analysis.service.AnalysisService     : 논의 분석 실패: workspaceId=1, analysisId=75, error=AI_CALL_FAILED
