@@ -1,0 +1,313 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "setup": {
+                "name": "setup",
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {},
+                "checks": {
+                    "first_slack_channels 200": {
+                        "name": "first_slack_channels 200",
+                        "path": "::setup::first_slack_channels 200",
+                        "id": "6788544128d98cafbd2e736d4147dbbe",
+                        "passes": 1,
+                        "fails": 0
+                    },
+                    "first_slack_messages 200": {
+                        "name": "first_slack_messages 200",
+                        "path": "::setup::first_slack_messages 200",
+                        "id": "eae5bdef87dd9030a7122213634d3f92",
+                        "passes": 1,
+                        "fails": 0
+                    },
+                    "first_notion_pages 200": {
+                        "name": "first_notion_pages 200",
+                        "path": "::setup::first_notion_pages 200",
+                        "id": "e91fd0cd51d366c6a0c2525e09bd5db3",
+                        "passes": 1,
+                        "fails": 0
+                    },
+                    "first_notion_page 200": {
+                        "id": "4a54b4d87dfeed4ce6488065e949f97b",
+                        "passes": 1,
+                        "fails": 0,
+                        "name": "first_notion_page 200",
+                        "path": "::setup::first_notion_page 200"
+                    },
+                    "first_notion_blocks 200": {
+                        "name": "first_notion_blocks 200",
+                        "path": "::setup::first_notion_blocks 200",
+                        "id": "6f80ed3299e783ea1ed7b0203007665a",
+                        "passes": 1,
+                        "fails": 0
+                    },
+                    "first_calendar_events 200": {
+                        "id": "541950d4e20403e1e709a232a6792a67",
+                        "passes": 1,
+                        "fails": 0,
+                        "name": "first_calendar_events 200",
+                        "path": "::setup::first_calendar_events 200"
+                    }
+                }
+            }
+        },
+        "checks": {
+            "slack_channels 200": {
+                "name": "slack_channels 200",
+                "path": "::slack_channels 200",
+                "id": "b78bf8f3f597e9ec224c44bed954fa7f",
+                "passes": 46,
+                "fails": 0
+            },
+            "slack_messages 200": {
+                "name": "slack_messages 200",
+                "path": "::slack_messages 200",
+                "id": "ccf72781af3bd4056cc66ac02deaa47f",
+                "passes": 46,
+                "fails": 0
+            },
+            "notion_pages 200": {
+                "name": "notion_pages 200",
+                "path": "::notion_pages 200",
+                "id": "2942ac275012a3ed686263f1388576c8",
+                "passes": 46,
+                "fails": 0
+            },
+            "notion_page 200": {
+                "path": "::notion_page 200",
+                "id": "6262bddfa0eb42e1075e115ea6936d9e",
+                "passes": 46,
+                "fails": 0,
+                "name": "notion_page 200"
+            },
+            "notion_blocks 200": {
+                "id": "021bee96f3fe0d47347be69360c6bd45",
+                "passes": 46,
+                "fails": 0,
+                "name": "notion_blocks 200",
+                "path": "::notion_blocks 200"
+            },
+            "calendar_events 200": {
+                "name": "calendar_events 200",
+                "path": "::calendar_events 200",
+                "id": "ca4b4228ff9fe7c5e1a4539ee2e6f504",
+                "passes": 46,
+                "fails": 0
+            }
+        }
+    },
+    "metrics": {
+        "http_req_duration{name:notion_page}": {
+            "p(95)": 967.778225,
+            "p(99)": 1193.4022399999992,
+            "max": 1306.7675,
+            "count": 46,
+            "avg": 737.1759086956522,
+            "min": 547.107,
+            "med": 706.85065,
+            "p(90)": 895.0172,
+            "thresholds": {
+                "p(95)<5000": false
+            }
+        },
+        "vus_max": {
+            "value": 2,
+            "min": 2,
+            "max": 2
+        },
+        "data_sent": {
+            "count": 48410,
+            "rate": 157.1262841846249
+        },
+        "iterations": {
+            "count": 46,
+            "rate": 0.14930405024773283
+        },
+        "http_req_duration{name:notion_blocks}": {
+            "p(90)": 876.5907,
+            "p(95)": 927.23425,
+            "p(99)": 2945.022109999991,
+            "max": 4462.4924,
+            "count": 46,
+            "avg": 715.4463978260869,
+            "min": 444.7455,
+            "med": 591.9834000000001,
+            "thresholds": {
+                "p(95)<5000": false
+            }
+        },
+        "http_req_duration{name:calendar_events}": {
+            "p(95)": 956.5066750000001,
+            "p(99)": 1105.21644,
+            "max": 1111.1037,
+            "count": 46,
+            "avg": 711.8941608695651,
+            "min": 625.107,
+            "med": 668.5549000000001,
+            "p(90)": 816.5608,
+            "thresholds": {
+                "p(95)<5000": false
+            }
+        },
+        "http_req_tls_handshaking": {
+            "count": 282,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0
+        },
+        "http_req_waiting": {
+            "count": 282,
+            "avg": 511.65253226950364,
+            "min": 156.4133,
+            "med": 521.5598,
+            "p(90)": 812.2916600000001,
+            "p(95)": 892.0398949999999,
+            "p(99)": 1157.4393019999998,
+            "max": 4462.4924
+        },
+        "http_req_duration": {
+            "count": 282,
+            "avg": 511.92060780141844,
+            "min": 156.8281,
+            "med": 521.5598,
+            "p(90)": 812.2916600000001,
+            "p(95)": 892.0648299999999,
+            "p(99)": 1157.4393019999998,
+            "max": 4462.4924
+        },
+        "data_received": {
+            "count": 283385,
+            "rate": 919.7940930316036
+        },
+        "iteration_duration": {
+            "avg": 3024.0741739130444,
+            "min": 2380.7464,
+            "med": 2834.73415,
+            "p(90)": 3632.6912,
+            "p(95)": 3800.03955,
+            "p(99)": 5480.559719999992,
+            "max": 6770.8143,
+            "count": 46
+        },
+        "http_req_connecting": {
+            "p(99)": 0.09558899999999886,
+            "max": 0.5789,
+            "count": 282,
+            "avg": 0.00565531914893617,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_receiving": {
+            "avg": 0.25554361702127665,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0.90152,
+            "p(95)": 0.96426,
+            "p(99)": 1.008297,
+            "max": 1.5045,
+            "count": 282
+        },
+        "checks": {
+            "passes": 282,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_duration{name:slack_channels}": {
+            "max": 765.4752,
+            "count": 46,
+            "avg": 324.6598152173913,
+            "min": 222.5964,
+            "med": 246.5127,
+            "p(90)": 564.7215000000001,
+            "p(95)": 663.9853,
+            "p(99)": 756.2435399999999,
+            "thresholds": {
+                "p(95)<5000": false
+            }
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 282,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_req_duration{expected_response:true}": {
+            "max": 4462.4924,
+            "count": 282,
+            "avg": 511.92060780141844,
+            "min": 156.8281,
+            "med": 521.5598,
+            "p(90)": 812.2916600000001,
+            "p(95)": 892.0648299999999,
+            "p(99)": 1157.4393019999998
+        },
+        "http_req_blocked": {
+            "max": 7.5208,
+            "count": 282,
+            "avg": 0.03405531914893617,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0.5175019999999998
+        },
+        "http_req_duration{name:slack_messages}": {
+            "min": 250.2234,
+            "med": 264.9406,
+            "p(90)": 369.3476,
+            "p(95)": 377.400125,
+            "p(99)": 411.2266249999999,
+            "max": 429.2093,
+            "count": 46,
+            "avg": 283.5842260869565,
+            "thresholds": {
+                "p(95)<5000": false
+            }
+        },
+        "http_reqs": {
+            "rate": 0.9152987428230577,
+            "count": 282
+        },
+        "vus": {
+            "value": 1,
+            "min": 0,
+            "max": 1
+        },
+        "http_req_duration{name:notion_pages}": {
+            "p(90)": 507.59164999999996,
+            "p(95)": 553.08275,
+            "p(99)": 713.5641499999997,
+            "max": 752.5094,
+            "count": 46,
+            "avg": 250.26127608695649,
+            "min": 156.8281,
+            "med": 166.3863,
+            "thresholds": {
+                "p(95)<5000": false
+            }
+        },
+        "http_req_sending": {
+            "p(99)": 0.504504,
+            "max": 1.0048,
+            "count": 282,
+            "avg": 0.01253191489361702,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0
+        }
+    },
+    "setup_data": {}
+}
