@@ -82,9 +82,12 @@ public class AnalysisOutputService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND));
         List<AnalysisItemResponse> items = analysisService.toResponses(workspaceId,
                 itemRepository.findAllByAnalysisIdOrderByItemIdAsc(analysisId));
-        String date = DATE.format(analysis.getUpdatedAt() != null ? analysis.getUpdatedAt().toLocalDate() : LocalDate.now());
-        String title = Objects.requireNonNullElse(thread.getTitle(), "Slack") + " 논의 정리 (" + date + ")";
-        return new DocumentDraftDTO(title, buildDocumentBody(items, thread.getDeepLink()));
+        // 같은 채널·같은 날의 다른 스레드와 구분되도록 스레드 시작 시각을 넣는다.
+        // 같은 스레드를 다시 분석해 또 만들면 제목이 같아지므로 uniqueNotionTitle이 " (2)"부터 붙인다.
+        String started = thread.getCreatedAt() != null ? DATE_TIME.format(thread.getCreatedAt())
+                : DATE.format(analysis.getUpdatedAt() != null ? analysis.getUpdatedAt().toLocalDate() : LocalDate.now());
+        String title = Objects.requireNonNullElse(thread.getTitle(), "Slack") + " 논의 정리 (" + started + ")";
+        return new DocumentDraftDTO(uniqueNotionTitle(workspaceId, title), buildDocumentBody(items, thread.getDeepLink()));
     }
 
     /** Notion 문서를 만들고 결과를 기록한다. 실패하면 FAILED로 기록하고 예외를 그대로 던진다. */
@@ -94,11 +97,34 @@ public class AnalysisOutputService {
         if (analysis.getNotionOutputStatus() == OutputStatus.SUCCESS) {
             throw new BusinessException(ErrorCode.ANALYSIS_OUTPUT_ALREADY_DONE);
         }
+        // 같은 스레드를 다시 분석해 문서를 또 만들면 이름이 겹친다. 같은 이름이 있으면 " (2)", " (3)"을 붙인다.
+        String title = uniqueNotionTitle(workspaceId, request.title());
         ContentRefDTO page = record(() -> notionContentService.createContent(workspaceId, userId,
-                        new NotionPageRequest(request.title(), request.body(), request.databaseId())),
+                        new NotionPageRequest(title, request.body(), request.databaseId())),
                 failed -> analysisStore.recordNotionOutput(analysisId, null, OutputStatus.FAILED));
         analysisStore.recordNotionOutput(analysisId, page.contentRefId(), OutputStatus.SUCCESS);
         return new OutputResultResponse(OutputStatus.SUCCESS, page.contentRefId(), page.deepLink());
+    }
+
+    /** 워크스페이스의 Notion 문서 중 같은 이름이 있으면 뒤에 " (2)", " (3)" …을 붙인 이름 */
+    String uniqueNotionTitle(Long workspaceId, String title) {
+        String base = title == null ? "" : title.strip();
+        if (base.isEmpty()) {
+            return base;
+        }
+        java.util.Set<String> taken = contentRefRepository
+                .findAllByWorkspaceIdAndProviderAndTitleStartingWith(workspaceId, Provider.NOTION, base).stream()
+                .filter(ref -> !ref.isOriginDeleted())
+                .map(ContentRef::getTitle).filter(Objects::nonNull).map(String::strip)
+                .collect(java.util.stream.Collectors.toSet());
+        if (!taken.contains(base)) {
+            return base;
+        }
+        int n = 2;
+        while (taken.contains(base + " (" + n + ")")) {
+            n++;
+        }
+        return base + " (" + n + ")";
     }
 
     // ===================== 후속 작업 → Task (SD-08-04) =====================

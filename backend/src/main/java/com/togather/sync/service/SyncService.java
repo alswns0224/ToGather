@@ -117,6 +117,30 @@ public class SyncService {
      * 이미 동기화 중이면 그 동기화가 새 변경을 놓쳤을 수 있으므로, 끝날 때까지 잠깐 기다렸다가 다시 동기화한다.
      * (이벤트 처리 스레드에서 부른다. 요청 스레드에서 부르지 않는다)
      */
+    /**
+     * 사용자가 직접 누른 작업(예: AI 업무 보조 "새 후보 찾기")에서 그 사용자의 개인 서비스(Gmail 등)만 바로 동기화한다.
+     * 간격 제한 없이 방금 도착한 메일까지 가져온다. 이미 동기화 중이면 끝날 때까지 잠깐 기다렸다가 다시 한다.
+     */
+    public void syncPersonalNow(Long workspaceId, Provider provider, Long userId) {
+        SyncAdapter adapter = adapter(provider);
+        for (SyncTarget target : targets(adapter, workspaceId, userId)) {
+            if (!userId.equals(target.ownerUserId())) {
+                continue;
+            }
+            for (int attempt = 0; attempt < 20; attempt++) {
+                if (syncTarget(adapter, workspaceId, target, userId, false, true)) {
+                    break;
+                }
+                try {
+                    Thread.sleep(500);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+            }
+        }
+    }
+
     public void syncTargetNow(Long workspaceId, Provider provider, String targetId) {
         SyncAdapter adapter = adapter(provider);
         SyncTarget target = SyncTarget.team(targetId);

@@ -264,6 +264,59 @@ public class SlackApiClient {
         return new AuthInfo(str(json, "team_id"), str(json, "user_id"), str(json, "url"));
     }
 
+    /**
+     * Slack에 올린 파일을 target 경로로 내려받는다. (files:read)
+     * 파일이 maxBytes보다 크면 내려받지 않고 SLACK_FILE_TOO_LARGE.
+     */
+    public SlackFileInfo downloadFile(String token, String fileId, java.nio.file.Path target, long maxBytes) {
+        Map<String, Object> file = obj(get(token, "files.info", Map.of("file", fileId)), "file");
+        String url = str(file, "url_private_download") != null ? str(file, "url_private_download")
+                : str(file, "url_private");
+        Long size = longValue(file, "size");
+        if (url == null || !url.startsWith("https://")) {
+            throw new BusinessException(ErrorCode.RESOURCE_NOT_FOUND); // 외부 링크 파일 등 내려받을 수 없는 파일
+        }
+        if (size != null && size > maxBytes) {
+            throw new BusinessException(ErrorCode.SLACK_FILE_TOO_LARGE);
+        }
+        try {
+            long copied = externalRestClient.get()
+                    .uri(java.net.URI.create(url))
+                    .headers(h -> h.setBearerAuth(token))
+                    .exchange((request, response) -> {
+                        // 권한이 없으면 Slack이 로그인 화면으로 돌려보낸다. (리다이렉트는 따라가지 않는다)
+                        if (!response.getStatusCode().is2xxSuccessful()) {
+                            log.info("Slack 파일 다운로드 실패: status={}", response.getStatusCode().value());
+                            throw new BusinessException(ErrorCode.SLACK_ACTION_FORBIDDEN);
+                        }
+                        try (var in = response.getBody();
+                             var out = java.nio.file.Files.newOutputStream(target)) {
+                            byte[] buffer = new byte[64 * 1024];
+                            long total = 0;
+                            int read;
+                            while ((read = in.read(buffer)) != -1) {
+                                total += read;
+                                if (total > maxBytes) {
+                                    throw new BusinessException(ErrorCode.SLACK_FILE_TOO_LARGE);
+                                }
+                                out.write(buffer, 0, read);
+                            }
+                            return total;
+                        }
+                    });
+            if (copied == 0) {
+                throw new BusinessException(ErrorCode.RESOURCE_NOT_FOUND);
+            }
+        } catch (RestClientException e) {
+            log.warn("Slack 파일 다운로드 실패: {}", e.getClass().getSimpleName());
+            throw new BusinessException(ErrorCode.EXTERNAL_API_ERROR);
+        }
+        return new SlackFileInfo(str(file, "name"), str(file, "mimetype"));
+    }
+
+    public record SlackFileInfo(String name, String mimetype) {
+    }
+
     public String getPermalink(String token, String channelId, String ts) {
         return str(get(token, "chat.getPermalink", Map.of("channel", channelId, "message_ts", ts)), "permalink");
     }

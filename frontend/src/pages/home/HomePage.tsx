@@ -11,7 +11,7 @@ import { getPages } from '../notion/api';
 import { getChannels } from '../slack/api';
 import { getPendingAnalyses } from '../analysis/api';
 import { getMeetings } from '../meeting/api';
-import { candidateWhen, getMyTodoList, getSuggestions } from '../assistant/api';
+import { candidateWhen, getSuggestions } from '../assistant/api';
 import { getIntegrations, PROVIDER_LABELS, type ConnectionStatus } from '../integration/api';
 import { formatDate, formatDateTime, formatDue } from '../../utils/date';
 
@@ -74,7 +74,7 @@ export default function HomePage() {
   const dueBefore = sevenDaysAfter(dateKey);
 
   const data = useAsync(async () => {
-    const [ws, members, tasks, progress, dueTasks, drive, notion, channels, analyses, meetings, suggestions, integrations, todos] = await Promise.all([
+    const [ws, members, tasks, progress, dueTasks, drive, notion, channels, analyses, meetings, suggestions, integrations] = await Promise.all([
       safe(getWorkspace(workspaceId)),
       safe(getMembers(workspaceId)),
       safe(getTasks(workspaceId, 0, 5)),
@@ -87,9 +87,8 @@ export default function HomePage() {
       safe(getMeetings(workspaceId)),
       safe(getSuggestions(workspaceId)),
       safe(getIntegrations(workspaceId)),
-      safe(getMyTodoList(workspaceId)),
     ]);
-    return { ws, members, tasks, progress, dueTasks, drive, notion, channels, analyses, meetings, suggestions, integrations, todos };
+    return { ws, members, tasks, progress, dueTasks, drive, notion, channels, analyses, meetings, suggestions, integrations };
   }, [workspaceId, dateKey]);
 
   const d = data.data;
@@ -103,7 +102,7 @@ export default function HomePage() {
   const memberName = (id: number | null) => d?.members?.find((m) => m.userId === id)?.name ?? '미지정';
 
   // 최근 AI 정리 · 회의 일정: 검토할 일정 후보, 검토 대기 논의 정리, 다가오는 회의
-  // 이번 주 마감: 끝나지 않은 팀 작업 + 개인 할 일 중 마감이 7일 안이거나 이미 지난 것
+  // 이번 주 마감: 끝나지 않은 팀 작업 중 마감이 7일 안이거나 이미 지난 것
   const today = d?.progress?.asOfDate ?? dateKey;
   const dueThisWeek = [
     ...(d?.dueTasks?.items ?? [])
@@ -115,17 +114,6 @@ export default function HomePage() {
         kind: '팀 작업',
         who: memberName(t.assigneeId),
         to: `${base}/tasks/${t.taskId}`,
-      })),
-    ...(d?.todos?.personalTasks ?? [])
-      .filter((t) => t.status !== 'DONE' && t.dueDate && t.dueDate < dueBefore)
-      .map((t) => ({
-        key: `p-${t.personalTaskId}`,
-        title: t.title,
-        due: t.dueDate!,
-        time: t.dueTime ?? null,
-        kind: '개인 할 일',
-        who: '나만 보기',
-        to: `${base}/assistant`,
       })),
   ].sort((a, b) => a.due.localeCompare(b.due) || (a.time ?? '24').localeCompare(b.time ?? '24'));
 
@@ -292,12 +280,12 @@ export default function HomePage() {
               <div className="card home-card">
                 <div className="flex items-center justify-between">
                   <strong className="text-[17px]">이번 주 마감</strong>
-                  <span className="text-xs text-[var(--muted)]">팀 작업 · 개인 할 일</span>
+                  <span className="text-xs text-[var(--muted)]">팀 작업</span>
                 </div>
                 {d.dueTasks === null && <div className="alert alert-error"><span>팀 작업 마감 목록을 불러오지 못했습니다.</span>
                   <button type="button" className="btn btn-small" onClick={data.reload}>다시 시도</button></div>}
                 {d.dueTasks && dueThisWeek.length === 0 && (
-                  <p className="m-0 text-sm text-[var(--muted)]">7일 안에 마감인 팀 작업이나 개인 할 일이 없어요.</p>
+                  <p className="m-0 text-sm text-[var(--muted)]">7일 안에 마감인 팀 작업이 없어요.</p>
                 )}
                 {dueThisWeek.map((item) => {
                   const overdue = item.due < today;

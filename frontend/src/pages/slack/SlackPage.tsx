@@ -152,7 +152,7 @@ export default function SlackPage() {
         }
       />
 
-      {syncError && <div className="alert alert-error">동기화하지 못했습니다. 저장된 메시지를 보여줍니다. ({syncError})</div>}
+      {syncError && <div className="alert alert-error"><span className="min-w-0 flex-1">동기화하지 못했습니다. 저장된 메시지를 보여줍니다. ({syncError})</span><button type="button" className="alert-close" aria-label="알림 닫기" onClick={() => setSyncError(null)}>✕</button></div>}
 
       {channels.loading && !channels.data && <Loading />}
       {channels.error && <ErrorBox error={channels.error} onRetry={channels.reload} />}

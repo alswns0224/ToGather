@@ -83,6 +83,15 @@ export interface AnalysisSummaryDTO {
   auto: boolean;
   itemCount: number;
   createdAt: string;
+  /** 같은 스레드의 이전 분석 (최신순) */
+  previous?: PreviousAnalysis[];
+}
+
+export interface PreviousAnalysis {
+  analysisId: number;
+  status: AnalysisStatus;
+  itemCount: number;
+  createdAt: string;
 }
 
 export interface ItemForm {

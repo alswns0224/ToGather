@@ -29,6 +29,14 @@ public interface ContentRefRepository
     /** 여러 워크스페이스에 걸친 팀 콘텐츠(개인 소유 아님) 조회. 일정이 어느 워크스페이스 것인지 가릴 때 쓴다. */
     List<ContentRef> findAllByProviderAndOriginIdInAndOwnerUserIdIsNull(Provider provider, Collection<String> originIds);
 
+    /** 같은 이름으로 시작하는 문서 (예: Notion 논의 정리 문서 제목에 번호를 붙일 때) */
+    List<ContentRef> findAllByWorkspaceIdAndProviderAndTitleStartingWith(Long workspaceId, Provider provider,
+                                                                        String titlePrefix);
+
+    /** 한 사람의 개인 콘텐츠(예: Gmail)를 모든 워크스페이스에서 원본 ID로 찾는다. 같은 메일이 워크스페이스마다 따로 저장된다. */
+    List<ContentRef> findAllByProviderAndOwnerUserIdAndOriginIdIn(Provider provider, Long ownerUserId,
+                                                                  Collection<String> originIds);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<ContentRef> findLockedByWorkspaceIdAndProviderAndOriginId(
         Long workspaceId,

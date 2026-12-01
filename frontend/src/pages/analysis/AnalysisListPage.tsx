@@ -17,7 +17,7 @@ export default function AnalysisListPage() {
   return (
     <section className="stack">
       <AnalysisHeader />
-      {list.loading && !list.data && <Loading />}
+      {list.loading && !list.data && <Loading className="px-4 py-3" />}
       {list.error && <ErrorBox error={list.error} onRetry={list.reload} />}
       {list.data && (
         <div className="analysis-board">

@@ -379,6 +379,49 @@ class ConfirmedMeetingUpdateTest extends IntegrationTestSupport {
     }
 
     @Test
+    void 참석자가_캘린더를_다른_계정으로_연결했으면_그_계정으로_초대한다() {
+        when(integrations.findOwnExternalAccountId(workspaceId, memberId, Provider.GOOGLE_CALENDAR))
+            .thenReturn(Optional.of("member.calendar@test.example"));
+
+        confirmed();
+
+        // 연결 안 한 생성자는 로그인 이메일, 연결한 참석자는 연결 계정 이메일
+        assertThat(onlyEvent().attendeeEmails()).hasSize(2).contains("member.calendar@test.example")
+            .allMatch(email -> email.endsWith("@test.example"));
+    }
+
+    @Test
+    void 취소_중_Calendar_삭제가_실패하면_실패를_남기고_다시_지울_수_있다() throws Exception {
+        MeetingDetailResponse original = confirmed();
+        doAnswer(call -> { throw new BusinessException(ErrorCode.EXTERNAL_API_ERROR); })
+            .when(calendar).deleteEvent(anyString(), anyString(), anyString());
+
+        meetings.cancelMeeting(workspaceId, original.meetingId(), userId);
+
+        MeetingDetailResponse canceled = meetings.getMeeting(workspaceId, original.meetingId(), userId);
+        assertThat(canceled.status()).isEqualTo(MeetingStatus.CANCELED);
+        assertThat(canceled.calendarSyncFailed()).isTrue();
+        assertThat(remote).hasSize(1);
+
+        // 다시 지울 때도 실패하면 실패 표시가 남는다.
+        mvc.perform(post(path(original.meetingId()) + "/calendar-retry").session(session))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.calendarSyncFailed").value(true));
+
+        doAnswer(call -> { remote.remove((String) call.getArgument(2)); return null; })
+            .when(calendar).deleteEvent(anyString(), anyString(), anyString());
+        mvc.perform(post(path(original.meetingId()) + "/calendar-retry").session(session))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.status").value("CANCELED"))
+            .andExpect(jsonPath("$.data.calendarSyncFailed").value(false));
+        assertThat(remote).isEmpty();
+
+        // 다 지웠으면 더 재시도할 수 없다.
+        mvc.perform(post(path(original.meetingId()) + "/calendar-retry").session(session))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void 취소된_회의_수정과_정상_일정의_중복_재시도를_차단한다() throws Exception {
         MeetingDetailResponse original = confirmed();
         mvc.perform(post(path(original.meetingId()) + "/calendar-retry").session(session))

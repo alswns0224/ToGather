@@ -51,7 +51,7 @@ public class AuthController {
     @GetMapping("/config")
     public ApiResponse<AuthConfigResponse> getConfig() {
         boolean googleEnabled = properties.google() != null && properties.google().isConfigured();
-        return ApiResponse.ok(new AuthConfigResponse(googleEnabled));
+        return ApiResponse.ok(new AuthConfigResponse(googleEnabled, properties.appUrl()));
     }
 
     @GetMapping("/google/login")
@@ -93,7 +93,8 @@ public class AuthController {
         sessionManager.invalidate(request);
     }
 
-    public record AuthConfigResponse(boolean googleEnabled) {
+    /** appUrl: 브라우저 기준 앱 주소 (Slack 메시지에 넣는 ToGather 링크 등 외부에서 여는 주소) */
+    public record AuthConfigResponse(boolean googleEnabled, String appUrl) {
     }
 
     /** 외부 주소로 보내는 오픈 리다이렉트를 막기 위해 앱 내부 경로만 허용한다. */

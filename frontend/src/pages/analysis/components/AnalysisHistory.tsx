@@ -58,7 +58,7 @@ export default function AnalysisHistory({
         </button>
       </div>
 
-      {list.loading && !list.data && <Loading />}
+      {list.loading && !list.data && <Loading className="px-2 py-2" />}
       {list.error && <ErrorBox error={list.error} onRetry={list.reload} />}
       {list.data && items.length === 0 && (
         <div className="small muted">
@@ -68,18 +68,37 @@ export default function AnalysisHistory({
 
       <div className="analysis-history-list">
         {items.map((a) => (
-          <Link
-            key={a.analysisId}
-            to={`/workspaces/${workspaceId}/slack/analysis/${a.analysisId}`}
-            aria-current={a.analysisId === selectedId ? 'page' : undefined}
-            className={`analysis-history-item${a.analysisId === selectedId ? ' active' : ''}`}
-          >
-            <div className="text-[13px] font-bold">{a.threadTitle ?? '제목 없는 스레드'}</div>
-            <div className="mt-[3px] text-[11px] text-[var(--muted)]">
-              {formatDateTime(a.createdAt)} · 항목 {a.itemCount}개{a.auto ? ' · 자동' : ''}
-            </div>
-            <span className={`badge ${STATUS_BADGE[a.status]} mt-[5px] !text-[10px]`}>{STATUS_TEXT[a.status]}</span>
-          </Link>
+          <div key={a.analysisId} className="flex flex-col gap-1">
+            <Link
+              to={`/workspaces/${workspaceId}/slack/analysis/${a.analysisId}`}
+              aria-current={a.analysisId === selectedId ? 'page' : undefined}
+              className={`analysis-history-item${a.analysisId === selectedId ? ' active' : ''}`}
+            >
+              <div className="text-[13px] font-bold">{a.threadTitle ?? '제목 없는 스레드'}</div>
+              <div className="mt-[3px] text-[11px] text-[var(--muted)]">
+                {formatDateTime(a.createdAt)} · 항목 {a.itemCount}개{a.auto ? ' · 자동' : ''}
+              </div>
+              <span className={`badge ${STATUS_BADGE[a.status]} mt-[5px] !text-[10px]`}>{STATUS_TEXT[a.status]}</span>
+            </Link>
+            {/* 같은 스레드를 다시 분석해도 이전 결과로 돌아가 이어서 작업할 수 있게 */}
+            {(a.previous ?? []).map((p) => (
+              <Link
+                key={p.analysisId}
+                to={`/workspaces/${workspaceId}/slack/analysis/${p.analysisId}`}
+                aria-current={p.analysisId === selectedId ? 'page' : undefined}
+                className={`ml-3 flex items-center gap-1.5 rounded-lg border-l-2 py-1 pl-2.5 pr-2 text-[11px] no-underline transition ${
+                  p.analysisId === selectedId
+                    ? 'border-[var(--primary)] bg-[var(--primary-soft)] font-bold text-[var(--primary)]'
+                    : 'border-[var(--border)] text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
+                }`}
+              >
+                <span className="flex-1 truncate">
+                  ↳ 이전 분석 #{p.analysisId} · {formatDateTime(p.createdAt)} · 항목 {p.itemCount}개
+                </span>
+                <span className={`badge ${STATUS_BADGE[p.status]} !text-[10px]`}>{STATUS_TEXT[p.status]}</span>
+              </Link>
+            ))}
+          </div>
         ))}
       </div>
     </aside>

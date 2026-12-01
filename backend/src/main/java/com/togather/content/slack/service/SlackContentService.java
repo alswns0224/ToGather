@@ -17,7 +17,10 @@ import com.togather.content.slack.client.SlackApiClient;
 import com.togather.content.slack.client.SlackApiClient.SlackFile;
 import com.togather.content.slack.client.SlackApiClient.SlackMessage;
 import com.togather.content.slack.client.SlackApiClient.SlackUser;
+import com.togather.content.slack.domain.SlackFileDriveCopy;
+import com.togather.content.slack.dto.SlackAttachmentResponse;
 import com.togather.content.slack.dto.SlackChannelResponse;
+import com.togather.content.slack.repository.SlackFileDriveCopyRepository;
 import com.togather.content.slack.dto.SlackMessageResponse;
 import com.togather.content.slack.dto.ThreadDetailResponse;
 import com.togather.integration.service.IntegrationService;
@@ -67,6 +70,7 @@ public class SlackContentService {
     private final SyncService syncService;
     private final WorkspaceEventService workspaceEventService;
     private final ContentAccessService contentAccess;
+    private final SlackFileDriveCopyRepository slackFileDriveCopyRepository;
 
     // ===================== 화면 (UI-04) =====================
 
@@ -381,9 +385,27 @@ public class SlackContentService {
                 && ref.getLastModifiedAt().isAfter(ref.getCreatedAt());
         return new SlackMessageResponse(ref.getContentRefId(), ref.getChannelId(),
                 SlackMessageFormat.tsOf(ref.getOriginId()), ref.getAuthorExternalId(), ref.getAuthorName(),
-                slackDirectory.renderMentions(ref.getWorkspaceId(), parsed.text()), parsed.attachments(),
+                slackDirectory.renderMentions(ref.getWorkspaceId(), parsed.text()),
+                toAttachments(ref.getWorkspaceId(), parsed.attachments()),
                 ref.getCreatedAt(), edited, replyCount, ref.getDeepLink(), ref.isOriginDeleted(), ref.isSyncFailed(),
                 mySlackId != null && mySlackId.equals(ref.getAuthorExternalId()));
+    }
+
+    /** 첨부 목록. Slack 앱에서 올린 파일이면 파일 ID와, ToGather에서 Drive에 저장한 파일을 붙인다. */
+    private List<SlackAttachmentResponse> toAttachments(Long workspaceId, List<SlackMessageFormat.Attachment> attachments) {
+        if (attachments.isEmpty()) {
+            return List.of();
+        }
+        List<String> fileIds = attachments.stream().map(a -> SlackMessageFormat.slackFileId(a.url()))
+                .filter(Objects::nonNull).toList();
+        Map<String, String> copies = fileIds.isEmpty() ? Map.of()
+                : slackFileDriveCopyRepository.findAllByWorkspaceIdAndSlackFileIdIn(workspaceId, fileIds).stream()
+                        .collect(Collectors.toMap(SlackFileDriveCopy::getSlackFileId,
+                                SlackFileDriveCopy::getDriveFileId, (a, b) -> a));
+        return attachments.stream().map(a -> {
+            String fileId = SlackMessageFormat.slackFileId(a.url());
+            return new SlackAttachmentResponse(a.name(), a.url(), fileId, fileId == null ? null : copies.get(fileId));
+        }).toList();
     }
 
     void checkLinkedChannel(Long workspaceId, String channelId) {

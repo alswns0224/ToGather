@@ -9,6 +9,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param embeddingModel 임베딩 모델 (통합 검색)
  * @param timeoutSeconds 재시도를 포함한 전체 대기 시간. 논의 분석 30초 목표에 맞춘다.
  * @param maxRetries     429·5xx·타임아웃일 때 다시 시도하는 최대 횟수 (남은 시간이 있을 때만)
+ * @param fallbackModel  기본 모델이 503(혼잡)·429·시간 초과로 끝내 응답하지 못했을 때 한 번 더 시도하는 예비 모델.
+ *                       비우면 쓰지 않는다.
  */
 @ConfigurationProperties(prefix = "togather.gemini")
 public record GeminiProperties(
@@ -17,7 +19,8 @@ public record GeminiProperties(
         String model,
         String embeddingModel,
         Integer timeoutSeconds,
-        Integer maxRetries
+        Integer maxRetries,
+        String fallbackModel
 ) {
 
     public GeminiProperties {
@@ -26,6 +29,8 @@ public record GeminiProperties(
         embeddingModel = blankToDefault(embeddingModel, "gemini-embedding-001");
         timeoutSeconds = timeoutSeconds == null ? 30 : timeoutSeconds;
         maxRetries = maxRetries == null ? 2 : maxRetries;
+        fallbackModel = fallbackModel == null || fallbackModel.isBlank() || fallbackModel.strip().equals(model)
+                ? null : fallbackModel.strip();
     }
 
     public boolean isConfigured() {
@@ -39,6 +44,7 @@ public record GeminiProperties(
     /** 키가 로그에 남지 않게 한다. */
     @Override
     public String toString() {
-        return "GeminiProperties[model=" + model + ", embeddingModel=" + embeddingModel + "]";
+        return "GeminiProperties[model=" + model + ", fallbackModel=" + fallbackModel + ", embeddingModel="
+                + embeddingModel + "]";
     }
 }

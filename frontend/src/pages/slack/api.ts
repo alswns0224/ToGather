@@ -11,6 +11,10 @@ export interface SlackChannelResponse {
 export interface Attachment {
   name: string;
   url: string | null;
+  /** Slack 앱에서 올린 파일이면 Slack 파일 ID (ToGather Drive에 저장할 수 있다) */
+  slackFileId: string | null;
+  /** ToGather에서 Drive에 저장했으면 그 Drive 파일 ID */
+  driveFileId: string | null;
 }
 
 export interface SlackMessageResponse {
@@ -147,3 +151,14 @@ export const deleteMessage = (workspaceId: string, channelId: string, ts: string
 /** force: 동기화 버튼을 직접 누른 경우 1분 간격 제한 없이 바로 동기화 */
 export const syncSlack = (workspaceId: string, force = false) =>
   http.post<SyncStatusResponse[]>(ws(workspaceId, `/sync/SLACK${force ? '?force=true' : ''}`));
+
+export interface SavedSlackFile {
+  driveFileId: string;
+  name: string;
+  /** 이미 저장돼 있어 새로 올리지 않았는지 */
+  alreadySaved: boolean;
+}
+
+/** Slack 앱에서 올린 첨부 파일을 Drive 폴더에 저장한다. */
+export const saveAttachmentToDrive = (workspaceId: string, channelId: string, ts: string, url: string, folderId: string) =>
+  http.post<SavedSlackFile>(channels(workspaceId, `/${enc(channelId)}/messages/${enc(ts)}/attachments/drive`), { url, folderId });

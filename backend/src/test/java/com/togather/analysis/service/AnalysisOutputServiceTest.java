@@ -111,6 +111,8 @@ class AnalysisOutputServiceTest extends IntegrationTestSupport {
         analysisService.confirmAnalysis(workspaceId, analysis.analysisId());
 
         DocumentDraftDTO draft = outputService.previewNotionDocument(workspaceId, analysis.analysisId());
+        // 같은 채널·같은 날의 다른 스레드와 구분되도록 스레드 시작 시각이 들어간다.
+        assertThat(draft.title()).matches("#general 논의 정리 \\(\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}\\)");
         assertThat(draft.body()).contains("## 결정사항", "- 회의는 목요일 3시", "[ ] 자료 준비 (담당: 민준, 마감: 2026-10-15)",
                 "> 민준: 목요일 3시 어때요?");
 
@@ -224,4 +226,19 @@ class AnalysisOutputServiceTest extends IntegrationTestSupport {
         return contentRefService.upsert(new ContentRefUpsert(workspaceId, null, Provider.SLACK, ContentType.MESSAGE,
                 "C1:" + ts + ":" + workspaceId, "C1", parent, "#general", text, null, at, at, author, name));
     }
+
+    @Test
+    void 같은_이름의_Notion_문서가_있으면_번호를_붙인다() {
+        String base = "#general 논의 정리 (2026-12-01)";
+        assertThat(outputService.uniqueNotionTitle(workspaceId, base)).isEqualTo(base);
+
+        contentRefService.upsert(new ContentRefUpsert(workspaceId, null, Provider.NOTION, ContentType.PAGE, "dup-1",
+                "db1", null, base, "본문", null, LocalDateTime.now()));
+        assertThat(outputService.uniqueNotionTitle(workspaceId, base)).isEqualTo(base + " (2)");
+
+        contentRefService.upsert(new ContentRefUpsert(workspaceId, null, Provider.NOTION, ContentType.PAGE, "dup-2",
+                "db1", null, base + " (2)", "본문", null, LocalDateTime.now()));
+        assertThat(outputService.uniqueNotionTitle(workspaceId, base)).isEqualTo(base + " (3)");
+    }
+
 }

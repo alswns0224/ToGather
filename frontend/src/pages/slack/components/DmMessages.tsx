@@ -4,9 +4,13 @@ import { useEffect, useState } from 'react';
 import { deleteDm, getDmMessages, sendDm, updateDm, type SlackDmMessage } from '../api';
 import { useAsync } from '../../../hooks/useAsync';
 import { Empty, ErrorBox, Loading } from '../../../components/Status';
-import { formatDateTime, formatTime } from '../../../utils/date';
+import { formatDateTime, formatTime, fromLocalIso, sameDay } from '../../../utils/date';
 import Composer from './Composer';
 import { Avatar } from './MessageItem';
+
+const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+/** "12월 1일 화요일" (채널 메시지와 같은 날짜 구분선) */
+const dayLabel = (d: Date) => `${d.getMonth() + 1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일`;
 
 /** 새 DM은 웹훅 알림(refreshKey)으로 바로 반영된다. 알림을 놓쳤을 때를 위해서만 가끔 다시 가져온다. */
 const REFRESH_MS = 5 * 60_000;
@@ -49,9 +53,22 @@ export default function DmMessages({
         {messages.loading && !messages.data && <Loading />}
         {messages.error && <ErrorBox error={messages.error} onRetry={reload} />}
         {messages.data && messages.data.length === 0 && <Empty>최근 30일 동안 주고받은 DM이 없습니다.</Empty>}
-        {messages.data?.map((m) => (
-          <DmMessageItem key={m.ts} workspaceId={workspaceId} channelId={channelId} message={m} onChanged={reload} />
-        ))}
+        {messages.data?.map((m, i, all) => {
+          // 날짜가 바뀌는 곳마다 구분선을 넣는다. (메시지에는 시각만 보이므로)
+          const day = m.createdAt ? fromLocalIso(m.createdAt) : null;
+          const prev = i > 0 ? all[i - 1].createdAt : null;
+          const newDay = !!day && (!prev || !sameDay(fromLocalIso(prev), day));
+          return (
+            <div key={m.ts} className="contents">
+              {newDay && day && (
+                <div className="slack-day">
+                  <span>{dayLabel(day)}</span>
+                </div>
+              )}
+              <DmMessageItem workspaceId={workspaceId} channelId={channelId} message={m} onChanged={reload} />
+            </div>
+          );
+        })}
       </div>
 
       <div className="slack-col-foot">

@@ -103,6 +103,8 @@ togather:
 
     # 모델 이름은 Google AI Studio의 최신 모델로 변경 가능
     model: ${GEMINI_MODEL:gemini-3.5-flash}
+    # 기본 모델이 혼잡(503)·시간 초과로 끝내 응답하지 않을 때 한 번 더 시도하는 예비 모델. 비우면 쓰지 않는다.
+    fallback-model: ${GEMINI_FALLBACK_MODEL:gemini-3.5-flash-lite}
     embedding-model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
     # 재시도 포함 전체 제한 시간. 한 번 호출은 이 시간의 2/3까지 기다린다. (Gemini 응답이 15~40초 걸리기도 함)
     timeout-seconds: 90

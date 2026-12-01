@@ -223,7 +223,7 @@ public class CalendarContentService {
         validateRange(start, end);
         CalendarEvent updated = calendarClient.patchEvent(access.token(), access.calendarId(), eventId,
                 new EventWrite(request.title(), request.description(), request.startAt(), request.endAt(),
-                        request.participantIds() == null ? null : emails(request.participantIds())));
+                        request.participantIds() == null ? null : emails(workspaceId, request.participantIds())));
         contentRefService.updateContent(contentRefId, updated.title(), updated.description());
         copyService.syncCopies(workspaceId, contentRefId, access.calendarId(), access.ownerUserId(), updated,
                 request.participantIds());
@@ -319,7 +319,7 @@ public class CalendarContentService {
                                                  boolean withMeet) {
         Access access = workspaceAccess(workspaceId, userId);
         CalendarEvent event = calendarClient.insertEvent(access.token(), access.calendarId(),
-                new EventWrite(title, description, startAt, endAt, emails(participantIds), workspaceId), withMeet);
+                new EventWrite(title, description, startAt, endAt, emails(workspaceId, participantIds), workspaceId), withMeet);
         ContentRefDTO ref = save(workspaceId, access, event);
         copyService.copyToParticipants(workspaceId, ref.contentRefId(), access.calendarId(), access.ownerUserId(),
                 event, participantIds);
@@ -407,11 +407,21 @@ public class CalendarContentService {
                 event.htmlLink(), event.createdAt() != null ? event.createdAt() : event.startAt()));
     }
 
-    private List<String> emails(List<Long> userIds) {
+    /**
+     * 참석자 초대 이메일. 이 워크스페이스에서 Google Calendar를 연결했으면 그 계정 이메일로,
+     * 연결하지 않았으면 로그인 이메일로 초대한다. (로그인 계정과 다른 계정의 캘린더를 연결한 경우 그 캘린더에 초대가 보이도록)
+     */
+    private List<String> emails(Long workspaceId, List<Long> userIds) {
         if (userIds == null || userIds.isEmpty()) {
             return List.of();
         }
-        return userService.getUsers(userIds).stream().map(UserSummary::email).toList();
+        return userService.getUsers(userIds).stream()
+                .map(user -> integrationService.findOwnExternalAccountId(workspaceId, user.userId(),
+                                Provider.GOOGLE_CALENDAR)
+                        .filter(email -> email.contains("@"))
+                        .orElse(user.email()))
+                .distinct()
+                .toList();
     }
 
     private Map<Long, Long> meetingIdsByCalendarRef(List<Long> contentRefIds) {

@@ -27,6 +27,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Gemini API (docs/shared-interfaces.md [결정 7], B 담당).
  * 실패하면 AI_CALL_FAILED(502). 429·5xx·타임아웃은 maxRetries만큼 다시 시도한다.
+ * 그래도 응답이 없으면(Gemini 혼잡 등) 예비 모델(fallbackModel)로 한 번 더 시도한다. 텍스트 생성에만 해당하고 임베딩은 그대로다.
  * 프롬프트와 응답 본문은 로그에 남기지 않는다. (README 로그 규칙)
  */
 @Slf4j
@@ -112,16 +113,19 @@ public class GeminiClient {
     // ===================== 내부 =====================
 
     private String generateText(String prompt, boolean json) {
-        // 생각(thinking)을 낮게: 기본값이면 짧은 대화도 40초 가까이 걸려 시간 초과가 난다. (낮추면 15초 안팎)
-        Map<String, Object> thinking = Map.of("thinkingLevel", "low");
-        Map<String, Object> generationConfig = json
-                ? Map.of("responseMimeType", "application/json", "temperature", 0.2, "thinkingConfig", thinking)
-                : Map.of("temperature", 0.4, "thinkingConfig", thinking);
-        Map<String, Object> body = Map.of(
-                "contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", prompt)))),
-                "generationConfig", generationConfig);
-        Map<String, Object> response = call("generateContent",
-                () -> post(properties.model() + ":generateContent", body));
+        Map<String, Object> response;
+        try {
+            response = call("generateContent", () -> post(properties.model() + ":generateContent",
+                    generateBody(prompt, json, true)));
+        } catch (GeminiUnavailableException e) {
+            String fallback = properties.fallbackModel();
+            if (fallback == null) {
+                throw e;
+            }
+            log.warn("Gemini 기본 모델이 응답하지 않아 예비 모델로 다시 시도: model={}, fallbackModel={}",
+                    properties.model(), fallback);
+            response = callFallback(fallback, prompt, json);
+        }
         List<Map<String, Object>> candidates = list(response, "candidates");
         if (candidates.isEmpty()) {
             // 안전 필터 등으로 응답이 막힌 경우
@@ -137,6 +141,34 @@ public class GeminiClient {
             throw new BusinessException(ErrorCode.AI_CALL_FAILED);
         }
         return text;
+    }
+
+    /** 예비 모델 호출. 생각 수준(thinkingConfig)을 지원하지 않는 모델이면(400) 그 설정을 빼고 한 번 더 보낸다. */
+    private Map<String, Object> callFallback(String model, String prompt, boolean json) {
+        try {
+            return call("generateContent(fallback)", () -> post(model + ":generateContent",
+                    generateBody(prompt, json, true)));
+        } catch (GeminiUnavailableException e) {
+            throw e;
+        } catch (BusinessException e) {
+            return call("generateContent(fallback)", () -> post(model + ":generateContent",
+                    generateBody(prompt, json, false)));
+        }
+    }
+
+    private static Map<String, Object> generateBody(String prompt, boolean json, boolean lowThinking) {
+        // 생각(thinking)을 낮게: 기본값이면 짧은 대화도 40초 가까이 걸려 시간 초과가 난다. (낮추면 15초 안팎)
+        Map<String, Object> generationConfig = new java.util.LinkedHashMap<>();
+        if (json) {
+            generationConfig.put("responseMimeType", "application/json");
+        }
+        generationConfig.put("temperature", json ? 0.2 : 0.4);
+        if (lowThinking) {
+            generationConfig.put("thinkingConfig", Map.of("thinkingLevel", "low"));
+        }
+        return Map.of(
+                "contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", prompt)))),
+                "generationConfig", generationConfig);
     }
 
     private Map<String, Object> post(String modelAction, Map<String, Object> body) {
@@ -181,9 +213,16 @@ public class GeminiClient {
             boolean timeLeft = System.currentTimeMillis() + backoff + attemptMillis <= deadline;
             if (attempt >= properties.maxRetries() || !timeLeft) {
                 log.warn("Gemini {} 실패: {}, attempt={}", action, failure, attempt + 1);
-                throw new BusinessException(ErrorCode.AI_CALL_FAILED);
+                throw new GeminiUnavailableException();
             }
             sleep(backoff);
+        }
+    }
+
+    /** 429·5xx·시간 초과로 다시 시도해도 응답이 없을 때 (예비 모델로 넘어가는 경우) */
+    static class GeminiUnavailableException extends BusinessException {
+        GeminiUnavailableException() {
+            super(ErrorCode.AI_CALL_FAILED);
         }
     }
 

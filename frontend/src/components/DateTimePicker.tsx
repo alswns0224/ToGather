@@ -483,3 +483,206 @@ function Picker({
     </span>
   );
 }
+
+/**
+ * 시간만 고르는 선택기 ("HH:mm" 또는 ''). 날짜 선택기와 같은 모양의 트리거 · 카드로 맞춘다.
+ * 마감 시각처럼 비워 둘 수 있는 값에 쓴다. (비우면 그날 하루 종일)
+ */
+export function TimePicker({
+  label,
+  value,
+  onChange,
+  disabled = false,
+  placeholder = '시간 선택',
+  hint,
+  className = '',
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+  placeholder?: string;
+  hint?: string;
+  className?: string;
+}) {
+  const id = useId();
+  const { theme } = useTheme();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const current = /^\d{2}:\d{2}/.test(value) ? value.slice(0, 5) : '';
+  const [hour, setHour] = useState(current.slice(0, 2) || '18');
+  const [minute, setMinute] = useState(current.slice(3, 5) || '00');
+  const [position, setPosition] = useState({ left: 8, top: 8 });
+  const timeValid = validTimePart(hour, 24) && validTimePart(minute, 60);
+  const iconButton =
+    'flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-[var(--muted)] transition hover:bg-[var(--surface-2)] hover:text-[var(--primary)] focus-visible:outline-2 focus-visible:outline-[var(--primary)]';
+
+  const close = useCallback((restoreFocus = false) => {
+    setOpen(false);
+    if (restoreFocus) trigger.current?.focus({ preventScroll: true });
+  }, []);
+  function show() {
+    if (disabled) return;
+    setHour(current.slice(0, 2) || '18');
+    setMinute(current.slice(3, 5) || '00');
+    setOpen(true);
+  }
+  useEffect(() => {
+    if (disabled) close();
+  }, [disabled, close]);
+  useLayoutEffect(() => {
+    if (!open || !panel.current || !trigger.current) return;
+    const anchor = trigger.current.getBoundingClientRect(),
+      width = panel.current.offsetWidth,
+      height = panel.current.offsetHeight;
+    const below = anchor.bottom + 8,
+      above = anchor.top - height - 8;
+    setPosition({
+      left: Math.max(8, Math.min(anchor.left, document.documentElement.clientWidth - width - 8)),
+      top: Math.max(8, below + height <= window.innerHeight - 8 ? below : above >= 8 ? above : below),
+    });
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: Event) => {
+      const target = event.target;
+      if (target instanceof Node && !panel.current?.contains(target) && !trigger.current?.contains(target)) close();
+    };
+    const escape = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        close(true);
+      }
+    };
+    const resize = () => close();
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    window.addEventListener('scroll', outside, true);
+    window.addEventListener('resize', resize);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+      window.removeEventListener('scroll', outside, true);
+      window.removeEventListener('resize', resize);
+    };
+  }, [open, close]);
+
+  const timeField = (part: 'hour' | 'minute') => (
+    <label className="flex min-w-0 flex-1 items-center rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 focus-within:border-[var(--primary)] focus-within:ring-2 focus-within:ring-[var(--primary-soft)]">
+      <input
+        aria-label={`${label} ${part === 'hour' ? '시' : '분'}`}
+        className="min-w-0 w-full border-0 bg-transparent py-2.5 text-center text-sm font-semibold text-[var(--text)] outline-none"
+        type="text"
+        inputMode="numeric"
+        maxLength={2}
+        value={part === 'hour' ? hour : minute}
+        onChange={(event) => {
+          const digits = event.target.value.replace(/\D/g, '');
+          if (part === 'hour') setHour(digits);
+          else setMinute(digits);
+        }}
+        onBlur={() => {
+          if (part === 'hour' && validTimePart(hour, 24)) setHour(pad(Number(hour)));
+          if (part === 'minute' && validTimePart(minute, 60)) setMinute(pad(Number(minute)));
+        }}
+      />
+      <span className="text-[11px] text-[var(--muted)]">{part === 'hour' ? '시' : '분'}</span>
+    </label>
+  );
+
+  const popup = open && (
+    <div
+      ref={panel}
+      id={`${id}-dialog`}
+      role="dialog"
+      aria-label={`${label} 시간`}
+      style={{ ...position, colorScheme: theme }}
+      className="fixed z-[1000] w-[280px] max-w-[calc(100vw-16px)] rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-4 text-[var(--text)] shadow-[0_18px_60px_rgba(15,23,42,0.18)]"
+    >
+      <div className="mb-3 flex items-center justify-between">
+        <span className="flex items-center gap-2 text-xs font-bold text-[var(--primary)]">
+          <PickerIcon name="clock" />
+          {label}
+        </span>
+        <button type="button" aria-label={`${label} 선택 닫기`} className={iconButton} onClick={() => close(true)}>
+          <PickerIcon name="close" />
+        </button>
+      </div>
+      <div className="flex items-center gap-2">
+        {timeField('hour')}
+        <span className="font-bold text-[var(--muted)]">:</span>
+        {timeField('minute')}
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {['09:00', '12:00', '18:00', '23:59'].map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            className="cursor-pointer rounded-lg border-0 bg-[var(--primary-soft)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--primary)]"
+            onClick={() => {
+              setHour(preset.slice(0, 2));
+              setMinute(preset.slice(3, 5));
+            }}
+          >
+            {preset}
+          </button>
+        ))}
+      </div>
+      <p className={`m-0 mt-2 text-[11px] ${timeValid ? 'text-[var(--muted)]' : 'text-[var(--danger)]'}`}>
+        {timeValid ? hint ?? '24시간제 · 한국 시간' : '시는 00~23, 분은 00~59로 입력해 주세요.'}
+      </p>
+      <div className="mt-3 flex gap-2">
+        <button
+          type="button"
+          disabled={!current}
+          className="h-10 flex-1 cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold text-[var(--muted)] disabled:cursor-not-allowed disabled:opacity-40"
+          onClick={() => {
+            onChange('');
+            close(true);
+          }}
+        >
+          선택 해제
+        </button>
+        <button
+          type="button"
+          disabled={!timeValid}
+          onClick={() => {
+            onChange(`${pad(Number(hour))}:${pad(Number(minute))}`);
+            close(true);
+          }}
+          className="h-10 flex-1 cursor-pointer rounded-xl border-0 bg-[var(--primary)] text-xs font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          선택 완료
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <span className={`relative block min-w-[132px] ${className}`}>
+      <button
+        ref={trigger}
+        type="button"
+        disabled={disabled}
+        aria-label={`${label} 선택`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={open ? `${id}-dialog` : undefined}
+        onClick={() => (open ? close(true) : show())}
+        className={`flex min-w-0 w-full cursor-pointer items-center gap-2.5 rounded-xl border bg-[var(--surface)] px-3 py-2.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-50 ${open ? 'border-[var(--primary)] ring-2 ring-[var(--primary-soft)]' : 'border-[var(--border)] hover:border-[var(--primary)]'}`}
+      >
+        <PickerIcon name="clock" className="h-4 w-4 text-[var(--primary)]" />
+        <span className={`min-w-0 flex-1 truncate text-xs ${current ? 'font-semibold text-[var(--text)]' : 'text-[var(--muted)]'}`}>
+          {current || placeholder}
+        </span>
+        <PickerIcon
+          name="right"
+          className={`h-3.5 w-3.5 text-[var(--muted)] transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}
+        />
+      </button>
+      {popup && createPortal(popup, document.body)}
+    </span>
+  );
+}

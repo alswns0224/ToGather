@@ -322,7 +322,7 @@ class FinalDemoScenarioTest extends IntegrationTestSupport {
                     new SuggestionService.AiCandidate("SCHEDULE", "최종보고서 제출", label(prompt, "추후 공지"), null, null)));
         });
         DetectResultResponse detected = suggestionService.detectCandidates(workspaceId, cheoljun, null);
-        verify(gmail).getContentsByUser(workspaceId, cheoljun);
+        verify(gmail).syncNow(workspaceId, cheoljun);
         assertThat(detected.created()).as("메일에서 후보 3개").hasSize(3);
 
         SuggestionDTO undecided = byTitle(detected, "최종보고서 제출");

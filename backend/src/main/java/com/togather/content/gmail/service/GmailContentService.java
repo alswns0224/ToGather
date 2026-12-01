@@ -51,6 +51,11 @@ public class GmailContentService {
         );
     }
 
+    /** 내 Gmail을 간격 제한 없이 바로 동기화한다. (사용자가 직접 "새 후보 찾기"를 눌렀을 때) */
+    public void syncNow(Long workspaceId, Long userId) {
+        syncService.syncPersonalNow(workspaceId, Provider.GMAIL, userId);
+    }
+
     /**
      * 특정 시각 이후 변경된 Gmail 콘텐츠 조회.
      * AI 업무 보조나 추후 증분 처리에서 사용할 수 있다.
