@@ -101,9 +101,8 @@ public class SlackContentService {
         checkLinkedChannel(workspaceId, channelId);
         contentAccess.requireTarget(workspaceId, userId, Provider.SLACK, channelId);
         // Slack에서 지운 메시지는 채널 화면에서 빼고, 분석 근거·Task 연결에서만 보관된 사본을 보여준다.
-        Page<ContentRef> page = contentRefRepository
-                .findByWorkspaceIdAndProviderAndChannelIdAndParentRefIdIsNullAndIsOriginDeletedFalseOrderByCreatedAtDesc(
-                        workspaceId, Provider.SLACK, channelId, pageable);
+        // 단, 답글이 남아 있는 스레드의 root는 Slack처럼 "삭제된 메시지" 자리로 남겨 답글을 볼 수 있게 한다.
+        Page<ContentRef> page = contentRefRepository.findChannelRoots(workspaceId, Provider.SLACK, channelId, pageable);
         Map<Long, Long> replyCounts = contentRefService.countReplies(
                 page.getContent().stream().map(ContentRef::getContentRefId).toList());
         String mySlackId = findMySlackId(workspaceId, userId).orElse(null);
@@ -379,8 +378,10 @@ public class SlackContentService {
     // ===================== 내부 =====================
 
     SlackMessageResponse toResponse(ContentRef ref, int replyCount, String mySlackId) {
-        SlackMessageFormat.Parsed parsed = SlackMessageFormat.parse(
-                ref.isOriginDeleted() ? ref.getSnapshot() : ref.getContent());
+        // 채널·스레드 화면의 지운 메시지는 Slack처럼 내용 대신 "삭제된 메시지"로 보여 준다.
+        SlackMessageFormat.Parsed parsed = ref.isOriginDeleted()
+                ? new SlackMessageFormat.Parsed(DELETED_TEXT, List.of())
+                : SlackMessageFormat.parse(ref.getContent());
         boolean edited = ref.getLastModifiedAt() != null && ref.getCreatedAt() != null
                 && ref.getLastModifiedAt().isAfter(ref.getCreatedAt());
         return new SlackMessageResponse(ref.getContentRefId(), ref.getChannelId(),
@@ -407,6 +408,8 @@ public class SlackContentService {
             return new SlackAttachmentResponse(a.name(), a.url(), fileId, fileId == null ? null : copies.get(fileId));
         }).toList();
     }
+
+    static final String DELETED_TEXT = "이 메시지는 삭제되었습니다.";
 
     void checkLinkedChannel(Long workspaceId, String channelId) {
         if (!integrationService.getConnectionTargets(workspaceId, Provider.SLACK).contains(channelId)) {

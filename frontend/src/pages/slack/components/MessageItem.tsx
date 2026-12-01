@@ -99,7 +99,6 @@ export default function MessageItem({
           </span>
         </div>
 
-        {message.isOriginDeleted && <p className="small muted m-0">Slack에서 삭제된 메시지입니다. (보관된 사본)</p>}
 
         {editing ? (
           <div onClick={(e) => e.stopPropagation()}>

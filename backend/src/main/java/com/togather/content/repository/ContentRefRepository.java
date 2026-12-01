@@ -29,6 +29,27 @@ public interface ContentRefRepository
     /** 여러 워크스페이스에 걸친 팀 콘텐츠(개인 소유 아님) 조회. 일정이 어느 워크스페이스 것인지 가릴 때 쓴다. */
     List<ContentRef> findAllByProviderAndOriginIdInAndOwnerUserIdIsNull(Provider provider, Collection<String> originIds);
 
+    /**
+     * 채널의 스레드 root 목록 (최신순). Slack처럼 root를 지워도 답글이 남아 있으면 "삭제된 메시지" 자리로 보여 준다.
+     * 답글 없이 지워진 root만 뺀다.
+     */
+    @Query(value = """
+            select c from ContentRef c
+            where c.workspaceId = :workspaceId and c.provider = :provider and c.channelId = :channelId
+              and c.parentRefId is null
+              and (c.isOriginDeleted = false or exists (
+                    select r.contentRefId from ContentRef r where r.parentRefId = c.contentRefId and r.isOriginDeleted = false))
+            order by c.createdAt desc
+            """, countQuery = """
+            select count(c) from ContentRef c
+            where c.workspaceId = :workspaceId and c.provider = :provider and c.channelId = :channelId
+              and c.parentRefId is null
+              and (c.isOriginDeleted = false or exists (
+                    select r.contentRefId from ContentRef r where r.parentRefId = c.contentRefId and r.isOriginDeleted = false))
+            """)
+    org.springframework.data.domain.Page<ContentRef> findChannelRoots(Long workspaceId, Provider provider, String channelId,
+                                                                    org.springframework.data.domain.Pageable pageable);
+
     /** 같은 이름으로 시작하는 문서 (예: Notion 논의 정리 문서 제목에 번호를 붙일 때) */
     List<ContentRef> findAllByWorkspaceIdAndProviderAndTitleStartingWith(Long workspaceId, Provider provider,
                                                                         String titlePrefix);
