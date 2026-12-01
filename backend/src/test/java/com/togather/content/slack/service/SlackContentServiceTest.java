@@ -245,7 +245,7 @@ class SlackContentServiceTest extends IntegrationTestSupport {
     }
 
     @Test
-    void 답글이_있는_root를_지우면_root는_빠지고_답글_기록은_남는다() {
+    void 답글이_있는_root를_지우면_Slack처럼_삭제된_메시지_자리로_남고_답글을_볼_수_있다() {
         slackSyncAdapter.sync(new SyncContext(workspaceId, "C1", null, null, userId));
         SlackMessage tombstone = message(ROOT_TS, ROOT_TS, "U1", "This message was deleted.", 1, REPLY_TS, "tombstone");
         when(slackApiClient.getHistory(eq(TOKEN), eq("C1"), any(), anyInt()))
@@ -253,8 +253,11 @@ class SlackContentServiceTest extends IntegrationTestSupport {
 
         slackSyncAdapter.sync(new SyncContext(workspaceId, "C1", null, ROOT_AT.plusHours(1), userId));
 
-        assertThat(slackContentService.getChannelMessages(workspaceId, userId, "C1", PageRequest.of(0, 20)).items())
-                .isEmpty();
+        var items = slackContentService.getChannelMessages(workspaceId, userId, "C1", PageRequest.of(0, 20)).items();
+        assertThat(items).hasSize(1);
+        assertThat(items.getFirst().isOriginDeleted()).isTrue();
+        assertThat(items.getFirst().text()).isEqualTo("이 메시지는 삭제되었습니다.");
+        assertThat(items.getFirst().replyCount()).isEqualTo(1);
     }
 
     @Test
@@ -322,10 +325,12 @@ class SlackContentServiceTest extends IntegrationTestSupport {
                 userId));
 
         assertThat(slackContentService.getChannelMessages(workspaceId, userId, "C1", PageRequest.of(0, 20)).items())
-                .isEmpty();
+                .isEmpty(); // 응답에서 사라진 root는 답글까지 지워진 것이다.
         SlackMessageResponse root = slackContentService.getThreadDetail(workspaceId, userId, "C1", ROOT_TS).root();
         assertThat(root.isOriginDeleted()).isTrue();
-        assertThat(root.text()).isEqualTo("회의는 @민준 목요일로 할까요?"); // 사본은 남긴다.
+        assertThat(root.text()).isEqualTo("이 메시지는 삭제되었습니다.");
+        assertThat(jdbc.queryForObject("select snapshot from content_ref where content_ref_id = ?", String.class,
+                root.contentRefId())).contains("회의는"); // 사본은 남긴다. (분석 근거용)
     }
 
     @Test
@@ -382,10 +387,12 @@ class SlackContentServiceTest extends IntegrationTestSupport {
                 userId));
 
         assertThat(slackContentService.getChannelMessages(workspaceId, userId, "C1", PageRequest.of(0, 20)).items())
-                .isEmpty();
+                .hasSize(1); // 답글이 남아 있으니 삭제된 메시지 자리로 보인다.
         SlackMessageResponse root = slackContentService.getThreadDetail(workspaceId, userId, "C1", ROOT_TS).root();
         assertThat(root.isOriginDeleted()).isTrue();
-        assertThat(root.text()).isEqualTo("회의는 @민준 목요일로 할까요?");
+        assertThat(root.text()).isEqualTo("이 메시지는 삭제되었습니다.");
+        assertThat(jdbc.queryForObject("select snapshot from content_ref where content_ref_id = ?", String.class,
+                root.contentRefId())).contains("회의는"); // 자리표시 문구로 사본을 덮어쓰지 않는다.
         assertThat(root.replyCount()).isEqualTo(1);
     }
 }

@@ -111,6 +111,8 @@ public class ContentRefService {
     /**
      * 채널에서 after 이후 ~ before 이전에 작성된 최상위 메시지 중 이번 동기화 응답(receivedOriginIds)에 없는 것을
      * 원본 삭제로 표시한다. (외부에서 지운 원본. 행은 남긴다)
+     * 응답에서 아예 사라진 root는 답글까지 지워진 것이다. (답글이 남아 있으면 Slack은 "삭제된 메시지" 자리로 계속 돌려준다)
+     * 그래서 그 답글도 함께 원본 삭제로 표시한다.
      */
     @Transactional
     public void markMissingRootsDeleted(Long workspaceId, Provider provider, String channelId, LocalDateTime after,
@@ -121,6 +123,9 @@ public class ContentRefService {
                 .filter(ref -> ref.getCreatedAt().isBefore(before) && !receivedOriginIds.contains(ref.getOriginId()))
                 .forEach(ref -> {
                     ref.markOriginDeleted();
+                    contentRefRepository.findAllByParentRefIdOrderByCreatedAtAsc(ref.getContentRefId()).stream()
+                            .filter(reply -> !reply.isOriginDeleted())
+                            .forEach(ContentRef::markOriginDeleted);
                     changed();
                 });
     }
