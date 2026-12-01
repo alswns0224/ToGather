@@ -185,7 +185,7 @@ public class AnalysisService {
     }
 
     /**
-     * 스레드별 최신 분석 목록 (최근순)
+     * 스레드별 최신 분석 목록 (최근순). 같은 스레드의 이전 분석은 최신 분석 아래 previous로 묶는다.
      *
      * @param includeConfirmed true면 확정된 분석도 포함 (UI-08 분석 목록), false면 검토 대기만
      */
@@ -193,22 +193,33 @@ public class AnalysisService {
         List<DiscussionAnalysis> all = analysisRepository.findByWorkspaceAndStatus(workspaceId,
                 EnumSet.allOf(AnalysisStatus.class));
         Map<Long, DiscussionAnalysis> latestByThread = new LinkedHashMap<>();
-        all.forEach(a -> latestByThread.putIfAbsent(a.getContentRefId(), a)); // analysisId 내림차순
+        Map<Long, List<DiscussionAnalysis>> olderByThread = new HashMap<>();
+        all.forEach(a -> { // analysisId 내림차순
+            if (latestByThread.putIfAbsent(a.getContentRefId(), a) != null) {
+                olderByThread.computeIfAbsent(a.getContentRefId(), k -> new ArrayList<>()).add(a);
+            }
+        });
         List<DiscussionAnalysis> pending = latestByThread.values().stream()
                 .filter(a -> includeConfirmed || a.getStatus() != AnalysisStatus.CONFIRMED)
                 .toList();
+        List<Long> countIds = new ArrayList<>(pending.stream().map(DiscussionAnalysis::getAnalysisId).toList());
+        pending.forEach(a -> olderByThread.getOrDefault(a.getContentRefId(), List.of())
+                .forEach(older -> countIds.add(older.getAnalysisId())));
         Map<Long, ContentRef> threads = contentRefRepository
                 .findAllById(pending.stream().map(DiscussionAnalysis::getContentRefId).toList()).stream()
                 .collect(Collectors.toMap(ContentRef::getContentRefId, Function.identity()));
-        Map<Long, Long> itemCounts = itemRepository
-                .findAllByAnalysisIdIn(pending.stream().map(DiscussionAnalysis::getAnalysisId).toList()).stream()
+        Map<Long, Long> itemCounts = itemRepository.findAllByAnalysisIdIn(countIds).stream()
                 .collect(Collectors.groupingBy(AnalysisItem::getAnalysisId, Collectors.counting()));
         return pending.stream().map(a -> {
             ContentRef thread = threads.get(a.getContentRefId());
             return new AnalysisSummaryDTO(a.getAnalysisId(), a.getContentRefId(),
                     thread == null ? null : thread.getTitle(), thread == null ? null : preview(thread),
                     effectiveStatus(a), a.getRequestedBy() == null, itemCounts.getOrDefault(a.getAnalysisId(), 0L),
-                    a.getCreatedAt());
+                    a.getCreatedAt(), olderByThread.getOrDefault(a.getContentRefId(), List.of()).stream()
+                            .map(older -> new AnalysisSummaryDTO.PreviousAnalysis(older.getAnalysisId(),
+                                    effectiveStatus(older), itemCounts.getOrDefault(older.getAnalysisId(), 0L),
+                                    older.getCreatedAt()))
+                            .toList());
         }).toList();
     }
 

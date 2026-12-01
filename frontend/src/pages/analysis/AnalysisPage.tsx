@@ -231,7 +231,7 @@ function AnalysisDetail({ workspaceId, analysisId }: { workspaceId: string; anal
         </div>
 
         <div className="card analysis-main">
-          {analysis.loading && !data && <Loading />}
+          {analysis.loading && !data && <Loading className="px-2 py-2" />}
           {analysis.error && <ErrorBox error={analysis.error} onRetry={analysis.reload} />}
           {data && (
             <>

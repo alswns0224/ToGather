@@ -210,21 +210,33 @@ public class MeetingService {
         return getMeeting(meeting.getWorkspaceId(), meeting.getMeetingId(), userId);
     }
 
-    /** 회의를 취소한다. 확정된 회의면 등록된 캘린더 일정도 지운다(실패해도 취소는 진행). */
-    @Transactional
+    /**
+     * 회의를 취소한다. 확정된 회의면 등록된 캘린더 일정도 지운다. (SD-10-03)
+     * 일정 삭제가 실패해도 취소는 진행하고, 실패를 기록해(calendarSyncFailed) 화면에서 안내하고 다시 지울 수 있게 한다.
+     */
+    @Transactional(noRollbackFor = BusinessException.class)
     public void cancelMeeting(Long workspaceId, Long meetingId, Long userId) {
         Meeting meeting = findManageable(workspaceId, meetingId, userId);
         if (meeting.getStatus() == MeetingStatus.CANCELED) {
             return;
         }
-        if (meeting.getCalendarRefId() != null) {
-            try {
-                calendarContentService.deleteEvent(workspaceId, userId, meeting.getCalendarRefId());
-            } catch (BusinessException e) {
-                log.warn("회의 취소 중 캘린더 일정 삭제 실패: meetingId={}, code={}", meetingId, e.getErrorCode());
-            }
-        }
         meeting.cancel();
+        deleteCanceledCalendarEvent(meeting, userId);
+    }
+
+    /** 취소한 회의의 캘린더 일정을 지운다. 실패하면 기록만 하고 넘어간다. */
+    private void deleteCanceledCalendarEvent(Meeting meeting, Long userId) {
+        if (meeting.getCalendarRefId() == null) {
+            meeting.markCalendarEventDeleted(); // 등록에 실패했던 회의는 지울 일정이 없다.
+            return;
+        }
+        try {
+            calendarContentService.deleteEvent(meeting.getWorkspaceId(), userId, meeting.getCalendarRefId());
+            meeting.markCalendarEventDeleted();
+        } catch (BusinessException e) {
+            log.warn("회의 취소 중 캘린더 일정 삭제 실패: meetingId={}, code={}", meeting.getMeetingId(), e.getErrorCode());
+            meeting.markCalendarSyncFailed();
+        }
     }
 
     // ===================== 안건 =====================
@@ -444,6 +456,14 @@ public class MeetingService {
     @Transactional(noRollbackFor = BusinessException.class)
     public MeetingDetailResponse retryCalendarRegistration(Long workspaceId, Long meetingId, Long userId) {
         Meeting meeting = findManageable(workspaceId, meetingId, userId);
+        // 취소한 회의: 지우지 못한 캘린더 일정만 다시 지운다.
+        if (meeting.getStatus() == MeetingStatus.CANCELED) {
+            if (meeting.getCalendarRefId() == null || !meeting.isCalendarSyncFailed()) {
+                throw new BusinessException(ErrorCode.INVALID_INPUT);
+            }
+            deleteCanceledCalendarEvent(meeting, userId);
+            return getMeeting(workspaceId, meetingId, userId);
+        }
         if (meeting.getStatus() != MeetingStatus.CONFIRMED
                 || (meeting.getCalendarRefId() != null && !meeting.isCalendarSyncFailed())) {
             throw new BusinessException(ErrorCode.INVALID_INPUT);

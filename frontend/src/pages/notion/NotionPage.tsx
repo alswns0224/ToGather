@@ -118,7 +118,7 @@ export default function NotionPage() {
         }
       />
 
-      {syncError && <div className="alert alert-error">동기화하지 못했습니다. 저장된 문서를 보여줍니다. ({syncError})</div>}
+      {syncError && <div className="alert alert-error"><span className="min-w-0 flex-1">동기화하지 못했습니다. 저장된 문서를 보여줍니다. ({syncError})</span><button type="button" className="alert-close" aria-label="알림 닫기" onClick={() => setSyncError(null)}>✕</button></div>}
       {noDatabase && pages.data && pages.data.length === 0 && (
         <Empty>
           연동된 Notion 페이지·데이터베이스가 없습니다.{' '}

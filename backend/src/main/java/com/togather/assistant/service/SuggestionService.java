@@ -1,6 +1,5 @@
 package com.togather.assistant.service;
 
-import com.togather.analysis.service.AnalysisService;
 import com.togather.analysis.service.TaskGateway;
 import com.togather.assistant.domain.PersonalTask;
 import com.togather.assistant.domain.Suggestion;
@@ -28,7 +27,6 @@ import com.togather.content.dto.ContentRefDTO;
 import com.togather.content.gmail.service.GmailContentService;
 import com.togather.content.repository.ContentRefRepository;
 import com.togather.content.slack.client.SlackApiClient;
-import com.togather.content.slack.service.SlackContentService;
 import com.togather.content.slack.service.SlackDirectMessageService;
 import com.togather.content.slack.service.SlackMessageFormat;
 import java.time.LocalDate;
@@ -72,8 +70,6 @@ public class SuggestionService {
     static final int BATCH_SIZE = 20;
     private static final java.util.concurrent.ExecutorService AI_EXECUTOR =
             java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor();
-    /** 내가 참여한 스레드의 대화를 함께 볼 때 한 번에 보는 최대 스레드 수 */
-    static final int MAX_THREADS = 30;
     private static final int MAX_MESSAGE_LENGTH = 800;
     private static final int EXCERPT_LENGTH = 120;
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd(E) HH:mm", java.util.Locale.KOREAN);
@@ -81,7 +77,6 @@ public class SuggestionService {
     private final SuggestionRepository suggestionRepository;
     private final PersonalTaskRepository personalTaskRepository;
     private final ContentRefRepository contentRefRepository;
-    private final SlackContentService slackContentService;
     private final SlackDirectMessageService slackDirectMessages;
     private final GmailContentService gmailContentService;
     private final CalendarContentService calendarContentService;
@@ -90,8 +85,8 @@ public class SuggestionService {
     private final PromptTemplates promptTemplates;
     private final UserService userService;
     private final com.togather.meeting.repository.MeetingRepository meetingRepository;
-    private final AnalysisService analysisService;
     private final com.togather.integration.service.IntegrationService integrationService;
+    private final com.togather.common.event.WorkspaceEventService workspaceEventService;
 
     /**
      * 워크스페이스·사용자별로 이미 분석한 콘텐츠와 수정 시각을 기록한다.
@@ -175,7 +170,7 @@ public class SuggestionService {
             candidates.add(suggestion);
         }
         List<Suggestion> saved = saveNew(userId,
-                excludeDuplicateCandidates(userId, excludeConfirmedMeetings(workspaceId, candidates)));
+                excludeDuplicateCandidates(workspaceId, userId, excludeConfirmedMeetings(workspaceId, candidates)));
         log.info("후보 탐지: workspaceId={}, userId={}, messages={}, batches={}, created={}", workspaceId, userId,
                 scanned, batches.size(), saved.size());
         return new DetectResultResponse(scanned, toDtos(saved), warnings);
@@ -242,17 +237,51 @@ public class SuggestionService {
 
     // ===================== 조회 =====================
 
-    /** 논의 정리에서 확정한 스레드나 내가 보낸 메일에서 나온 후보는 보여 주지 않는다. */
+    /** 팀 Slack 채널 대화(논의 정리에서 다룸)나 내가 보낸 메일에서 나온 후보는 보여 주지 않는다. (예전에 찾은 채널 후보 포함) */
     public List<SuggestionDTO> getSuggestions(Long workspaceId, Long userId, SuggestionType type) {
-        List<Suggestion> pending = suggestionRepository.findByOwnerInWorkspace(userId, workspaceId,
-                SuggestionStatus.PENDING, type);
+        List<Suggestion> pending = visiblePending(workspaceId, userId, type);
         List<ContentRef> sources = contentRefRepository.findAllById(pending.stream()
                 .map(Suggestion::getSourceContentRefId).filter(Objects::nonNull).distinct().toList());
-        Set<Long> hidden = new HashSet<>(coveredByConfirmedAnalysis(sources));
-        String myAddress = myGmailAddress(workspaceId, userId);
-        sources.stream().filter(source -> source.getProvider() == Provider.GMAIL && sentBy(source, myAddress))
+        Set<Long> hidden = new HashSet<>();
+        sources.stream().filter(source -> source.getProvider() == Provider.SLACK && source.getOwnerUserId() == null)
+                .forEach(source -> hidden.add(source.getContentRefId()));
+        // 보낸 메일은 그 메일을 저장한 워크스페이스의 내 Gmail 주소로 가린다. (워크스페이스마다 다른 계정일 수 있다)
+        Map<Long, String> addresses = new HashMap<>();
+        sources.stream().filter(source -> source.getProvider() == Provider.GMAIL && sentBy(source,
+                        addresses.computeIfAbsent(source.getWorkspaceId(), ws -> myGmailAddress(ws, userId))))
+                .forEach(source -> hidden.add(source.getContentRefId()));
+        // 내가 보낸 DM에서 예전에 나온 후보도 숨긴다.
+        String mySlackId = mySlackUserId(workspaceId, userId);
+        sources.stream().filter(source -> source.getProvider() == Provider.SLACK && source.getOwnerUserId() != null
+                        && mySlackId != null && mySlackId.equals(source.getAuthorExternalId()))
                 .forEach(source -> hidden.add(source.getContentRefId()));
         return toDtos(pending.stream().filter(s -> !hidden.contains(s.getSourceContentRefId())).toList());
+    }
+
+    /**
+     * 이 워크스페이스에서 보여 줄 내 대기 후보: 이 워크스페이스 메시지에서 나온 후보 + 어느 워크스페이스에서 나왔든 내 Gmail 후보.
+     * 메일은 개인 자료라 워크스페이스와 무관하다. 같은 메일이 예전에 워크스페이스마다 후보로 나왔다면 하나만 보여 준다.
+     */
+    private List<Suggestion> visiblePending(Long workspaceId, Long userId, SuggestionType type) {
+        Map<Long, Suggestion> byId = new LinkedHashMap<>();
+        suggestionRepository.findByOwnerInWorkspace(userId, workspaceId, SuggestionStatus.PENDING, type)
+                .forEach(s -> byId.put(s.getSuggestionId(), s));
+        suggestionRepository.findByOwnerAndSourceProvider(userId, Provider.GMAIL, SuggestionStatus.PENDING, type)
+                .forEach(s -> byId.putIfAbsent(s.getSuggestionId(), s));
+        Map<Long, ContentRef> sources = contentRefRepository.findAllById(byId.values().stream()
+                        .map(Suggestion::getSourceContentRefId).filter(Objects::nonNull).distinct().toList()).stream()
+                .collect(Collectors.toMap(ContentRef::getContentRefId, Function.identity()));
+        Set<String> seenMail = new HashSet<>();
+        return byId.values().stream()
+                .sorted(Comparator.comparing(Suggestion::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
+                .filter(s -> {
+                    ContentRef source = sources.get(s.getSourceContentRefId());
+                    if (source == null || source.getProvider() != Provider.GMAIL) {
+                        return true;
+                    }
+                    return seenMail.add(source.getOriginId() + "|" + s.getType() + "|" + normalize(s.getTitle()));
+                })
+                .toList();
     }
 
     public MyTodoListDTO getMyTodoList(Long workspaceId, Long userId) {
@@ -323,6 +352,7 @@ public class SuggestionService {
                         "AI 업무 보조에서 찾은 일정입니다."));
         suggestion.approveAsEvent(event.contentRefId());
         suggestionRepository.save(suggestion);
+        closeTeammateCopies(workspaceId, suggestion);
         return event.contentRefId();
     }
 
@@ -355,7 +385,62 @@ public class SuggestionService {
                 "AI 업무 보조에서 찾은 할 일입니다.", assigneeId != null ? assigneeId : userId,
                 suggestion.getDueDate(), null, suggestion.getDueTime()));
         suggestion.approveAsTeamTask(taskId);
+        closeTeammateCopies(workspaceId, suggestion);
         return taskId;
+    }
+
+    /**
+     * 팀 Slack 대화에서 나온 후보는 담당자가 정해지지 않으면 대화에 참여한 사람마다 따로 생긴다.
+     * 한 명이 팀 작업·팀 일정으로 등록하면 다른 팀원에게 남은 같은 후보는 더 처리할 필요가 없으므로 목록에서 내린다.
+     * (개인 캘린더 등록은 그 사람에게만 해당하므로 다른 팀원 후보는 그대로 둔다)
+     * 같은 후보: 같은 원본 메시지 + 같은 종류. 한 사람에게 같은 메시지에서 나온 같은 종류 후보가 여러 개면
+     * 제목이 같거나(공백·문장부호·대소문자 무시) 일정 날짜가 같은 것만 내린다.
+     */
+    private void closeTeammateCopies(Long workspaceId, Suggestion approved) {
+        if (approved.getSourceContentRefId() == null) {
+            return;
+        }
+        Map<Long, List<Suggestion>> byOwner = suggestionRepository
+                .findAllBySourceContentRefIdAndTypeAndStatusAndOwnerUserIdNot(approved.getSourceContentRefId(),
+                        approved.getType(), SuggestionStatus.PENDING, approved.getOwnerUserId())
+                .stream().collect(Collectors.groupingBy(Suggestion::getOwnerUserId));
+        Set<Long> notified = new HashSet<>();
+        byOwner.forEach((owner, list) -> list.stream()
+                .filter(s -> list.size() == 1 || sameCandidate(approved, s))
+                .forEach(s -> {
+                    s.dismiss(); // 다시 추출하지 않도록 무시한 것과 같게 둔다.
+                    suggestionRepository.save(s);
+                    notified.add(owner);
+                }));
+        if (notified.isEmpty()) {
+            return;
+        }
+        log.info("팀원 후보 정리: workspaceId={}, suggestionId={}, owners={}", workspaceId,
+                approved.getSuggestionId(), notified.size());
+        Runnable send = () -> notified.forEach(owner ->
+                workspaceEventService.publishToUser(workspaceId, owner, "ASSISTANT", ""));
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()) {
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                    new org.springframework.transaction.support.TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            send.run();
+                        }
+                    });
+        } else {
+            send.run();
+        }
+    }
+
+    private static boolean sameCandidate(Suggestion a, Suggestion b) {
+        String ta = normalize(a.getTitle());
+        String tb = normalize(b.getTitle());
+        if (!ta.isEmpty() && ta.equals(tb)) {
+            return true;
+        }
+        return a.getType() == SuggestionType.SCHEDULE && a.getDetectedDatetime() != null
+                && b.getDetectedDatetime() != null
+                && a.getDetectedDatetime().toLocalDate().equals(b.getDetectedDatetime().toLocalDate());
     }
 
     /** 무시하면 목록에서 사라지고, 같은 메시지에서 다시 추출하지 않는다. */
@@ -414,7 +499,10 @@ public class SuggestionService {
 
     // ===================== 내부 =====================
 
-    /** 명세서 filterRelevantMessages: 본인이 쓰거나 멘션된 Slack 메시지 + 내 Gmail, 이미 살펴본 메시지 제외 */
+    /**
+     * 명세서 filterRelevantMessages: 본인 Slack DM + 내 Gmail, 이미 살펴본 메시지 제외.
+     * 팀 Slack 채널 대화는 논의 정리(AI 분석)에서 다루므로 여기서는 보지 않는다.
+     */
     List<ContentRef> filterRelevantMessages(Long workspaceId, Long userId) {
         return filterRelevantMessages(workspaceId, userId, List.of());
     }
@@ -422,13 +510,12 @@ public class SuggestionService {
     private List<ContentRef> filterRelevantMessages(Long workspaceId, Long userId, List<ContentRef> directMessages) {
         syncGmail(workspaceId, userId);
         LocalDateTime after = LocalDateTime.now(SlackApiClient.ZONE).minusDays(LOOKBACK_DAYS);
-        List<ContentRef> mine = slackContentService.findMessagesByUser(workspaceId, userId);
-        List<ContentRef> all = new ArrayList<>(mine);
-        all.addAll(threadContext(workspaceId, mine, after));
-        Set<Long> covered = coveredByConfirmedAnalysis(all);
-        all.removeIf(m -> covered.contains(m.getContentRefId()));
+        List<ContentRef> all = new ArrayList<>();
+        // 내가 보낸 DM은 상대에게 부탁한 내용이므로 내 후보로 내지 않는다. (보낸 메일과 같은 규칙)
+        String mySlackId = mySlackUserId(workspaceId, userId);
         directMessages.stream().filter(message -> workspaceId.equals(message.getWorkspaceId())
-                && userId.equals(message.getOwnerUserId()) && message.getProvider() == Provider.SLACK).forEach(all::add);
+                && userId.equals(message.getOwnerUserId()) && message.getProvider() == Provider.SLACK
+                && (mySlackId == null || !mySlackId.equals(message.getAuthorExternalId()))).forEach(all::add);
         String myAddress = myGmailAddress(workspaceId, userId);
         contentRefRepository.findAllByWorkspaceIdAndOwnerUserIdAndProviderAndCreatedAtAfterOrderByCreatedAtDesc(
                         workspaceId, userId, Provider.GMAIL, after).stream()
@@ -440,6 +527,7 @@ public class SuggestionService {
         Set<Long> seen = suggestionRepository.findAllByOwnerUserIdAndSourceContentRefIdIn(userId,
                         all.stream().map(ContentRef::getContentRefId).toList()).stream()
                 .map(Suggestion::getSourceContentRefId).collect(Collectors.toSet());
+        seen.addAll(mailsWithCandidatesElsewhere(userId, all));
         return all.stream()
                 .filter(m -> !m.isOriginDeleted() && !seen.contains(m.getContentRefId()))
                 .filter(m -> !isCalendarInvitation(m))
@@ -451,6 +539,41 @@ public class SuggestionService {
                         Comparator.nullsLast(Comparator.reverseOrder())))
                 .limit(MAX_MESSAGES)
                 .toList();
+    }
+
+    /** 내 Slack 연결의 사용자 ID ("팀ID:사용자ID"에서 사용자 ID). 모르면 null (그때는 보낸 DM도 거르지 못한다) */
+    private String mySlackUserId(Long workspaceId, Long userId) {
+        try {
+            return integrationService.findOwnExternalAccountId(workspaceId, userId, Provider.SLACK)
+                    .filter(id -> id.contains(":"))
+                    .map(id -> id.substring(id.indexOf(':') + 1))
+                    .orElse(null);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /**
+     * 같은 메일(Gmail 메시지 ID)로 다른 워크스페이스에서 이미 후보를 만든 메일. 메일은 워크스페이스마다 따로 저장되므로
+     * 원본 ID로 맞춰 본다. 그 후보는 어느 워크스페이스에서나 보이므로 다시 Gemini에 보내지 않는다.
+     */
+    private Set<Long> mailsWithCandidatesElsewhere(Long userId, List<ContentRef> messages) {
+        Map<String, List<Long>> mailsByOrigin = new HashMap<>();
+        messages.stream().filter(m -> m.getProvider() == Provider.GMAIL && m.getOriginId() != null)
+                .forEach(m -> mailsByOrigin.computeIfAbsent(m.getOriginId(), k -> new ArrayList<>()).add(m.getContentRefId()));
+        if (mailsByOrigin.isEmpty()) {
+            return Set.of();
+        }
+        Map<Long, String> originById = contentRefRepository
+                .findAllByProviderAndOwnerUserIdAndOriginIdIn(Provider.GMAIL, userId, mailsByOrigin.keySet()).stream()
+                .collect(Collectors.toMap(ContentRef::getContentRefId, ContentRef::getOriginId));
+        if (originById.isEmpty()) {
+            return Set.of();
+        }
+        Set<Long> seen = new HashSet<>();
+        suggestionRepository.findAllByOwnerUserIdAndSourceContentRefIdIn(userId, originById.keySet())
+                .forEach(s -> seen.addAll(mailsByOrigin.getOrDefault(originById.get(s.getSourceContentRefId()), List.of())));
+        return seen;
     }
 
     /** 내 Gmail 연결의 메일 주소. 모르면 null (그때는 보낸 메일도 거르지 못한다) */
@@ -475,54 +598,18 @@ public class SuggestionService {
         return from.equals(me) || from.contains("<" + me + ">");
     }
 
-    /**
-     * 내가 쓰거나 멘션된 채널 메시지가 속한 스레드의 나머지 대화. (예: 내가 참여한 스레드에서 팀원이 "화요일 3시에 리허설 하자")
-     * 최근 스레드부터 MAX_THREADS개까지만 본다.
-     */
-    private List<ContentRef> threadContext(Long workspaceId, List<ContentRef> mine, LocalDateTime after) {
-        List<Long> roots = mine.stream().map(SuggestionService::threadRootId).distinct().limit(MAX_THREADS).toList();
-        List<ContentRef> context = new ArrayList<>(contentRefRepository.findAllById(roots));
-        roots.forEach(root -> context.addAll(contentRefRepository.findAllByParentRefIdOrderByCreatedAtAsc(root)));
-        return context.stream()
-                .filter(m -> m.getProvider() == Provider.SLACK && m.getOwnerUserId() == null
-                        && workspaceId.equals(m.getWorkspaceId()) && !m.isOriginDeleted()
-                        && m.getCreatedAt() != null && m.getCreatedAt().isAfter(after))
-                .toList();
-    }
-
     /** Slack 채널 메시지면 스레드 루트, 아니면 자기 자신 */
     private static Long threadRootId(ContentRef message) {
         return message.getParentRefId() != null ? message.getParentRefId() : message.getContentRefId();
     }
 
     /**
-     * 논의 정리에서 확정한 분석이 이미 다룬 Slack 채널 메시지 ID. (분석이 다룬 마지막 메시지 시각까지)
-     * 확정 뒤에 새로 달린 메시지는 다시 후보가 될 수 있다.
-     */
-    private Set<Long> coveredByConfirmedAnalysis(Collection<ContentRef> messages) {
-        List<ContentRef> channel = messages.stream()
-                .filter(m -> m.getProvider() == Provider.SLACK && m.getOwnerUserId() == null).toList();
-        if (channel.isEmpty()) {
-            return Set.of();
-        }
-        Map<Long, LocalDateTime> coverage = analysisService.getConfirmedCoverage(
-                channel.stream().map(SuggestionService::threadRootId).distinct().toList());
-        return channel.stream()
-                .filter(m -> {
-                    LocalDateTime until = coverage.get(threadRootId(m));
-                    return until != null && (m.getCreatedAt() == null || !m.getCreatedAt().isAfter(until));
-                })
-                .map(ContentRef::getContentRefId)
-                .collect(Collectors.toSet());
-    }
-
-    /**
-     * 내 Gmail을 먼저 가져온다. (C의 GmailContentService가 5분 넘게 동기화하지 않았으면 증분 동기화한다)
-     * Gmail은 개인 서비스라 처음 한 번은 누군가 불러줘야 동기화가 시작된다. 연결이 없거나 실패하면 Slack만 본다.
+     * 내 Gmail을 먼저 가져온다. 사용자가 "새 후보 찾기"를 누른 순간까지 도착한 메일이 빠지지 않도록,
+     * 최근에 동기화했더라도 간격 제한 없이 바로 증분 동기화한다. 연결이 없거나 실패하면 Slack만 본다.
      */
     private void syncGmail(Long workspaceId, Long userId) {
         try {
-            gmailContentService.getContentsByUser(workspaceId, userId);
+            gmailContentService.syncNow(workspaceId, userId);
         } catch (RuntimeException e) {
             log.info("Gmail 동기화 건너뜀, Slack 메시지만 살펴봄: workspaceId={}, error={}", workspaceId,
                     e instanceof BusinessException be ? be.getErrorCode() : e.getClass().getSimpleName());
@@ -574,14 +661,18 @@ public class SuggestionService {
                 .toList();
     }
 
-    /** 명세서 excludeDuplicateCandidates: 대기 중 후보, 개인 할 일, 담당 Task와 제목이 겹치면 제외 */
-    List<Suggestion> excludeDuplicateCandidates(Long userId, List<Suggestion> candidates) {
+    /**
+     * 명세서 excludeDuplicateCandidates: 대기 중 후보, 개인 할 일, 담당 Task와 제목이 겹치면 제외.
+     * 비교 대상은 이 워크스페이스에서 보이는 후보(이 워크스페이스 후보 + 내 메일 후보)와 이 워크스페이스의 담당 Task다.
+     * (다른 워크스페이스의 대기 후보 때문에 여기서 후보가 사라지지 않게 한다)
+     */
+    List<Suggestion> excludeDuplicateCandidates(Long workspaceId, Long userId, List<Suggestion> candidates) {
         Set<String> existing = new HashSet<>();
-        suggestionRepository.findAllByOwnerUserIdAndStatus(userId, SuggestionStatus.PENDING)
-                .forEach(s -> existing.add(normalize(s.getTitle())));
+        visiblePending(workspaceId, userId, null).forEach(s -> existing.add(normalize(s.getTitle())));
         personalTaskRepository.findAllByOwnerUserIdAndStatusOrderByDueDateAscPersonalTaskIdAsc(userId,
                 PersonalTaskStatus.TODO).forEach(t -> existing.add(normalize(t.getTitle())));
-        taskGateway.getMyTasks(userId).forEach(t -> existing.add(normalize(t.title())));
+        taskGateway.getMyTasks(userId).stream().filter(t -> workspaceId.equals(t.workspaceId()))
+                .forEach(t -> existing.add(normalize(t.title())));
         List<Suggestion> result = new ArrayList<>();
         for (Suggestion candidate : candidates) {
             String key = normalize(candidate.getTitle());
@@ -616,9 +707,12 @@ public class SuggestionService {
     private Suggestion getPending(Long workspaceId, Long userId, Long suggestionId) {
         Suggestion suggestion = suggestionRepository.findBySuggestionIdAndOwnerUserId(suggestionId, userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.SUGGESTION_NOT_FOUND));
+        // 메일 후보는 개인 자료라 어느 워크스페이스에서든 처리할 수 있다. (등록은 지금 워크스페이스 기준)
         boolean inWorkspace = suggestion.getSourceContentRefId() != null && contentRefRepository
                 .findById(suggestion.getSourceContentRefId())
-                .map(ref -> ref.getWorkspaceId().equals(workspaceId)).orElse(false);
+                .map(ref -> ref.getWorkspaceId().equals(workspaceId)
+                        || (ref.getProvider() == Provider.GMAIL && userId.equals(ref.getOwnerUserId())))
+                .orElse(false);
         if (!inWorkspace) {
             throw new BusinessException(ErrorCode.SUGGESTION_NOT_FOUND);
         }

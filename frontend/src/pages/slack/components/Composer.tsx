@@ -4,9 +4,26 @@ import { ApiError } from '../../../api/client';
 import { BTN_AI, BTN_SUB } from '../../../components/ui';
 import { MAX_DRIVE_UPLOAD_SIZE, uploadDriveFile } from '../../drive/api';
 import { DriveFolderList, formatFileSize, useDriveUploadFolders } from '../../drive/DriveUploadFolders';
+import { getAuthConfig } from '../../auth/api';
 
 /** Slack 링크 표기(<주소|이름>)에서 깨지는 문자를 막는다. */
 const slackLabel = (name: string) => name.replace(/[<>|]/g, ' ');
+
+// Slack 앱에서 눌러도 열리도록, 첨부 링크는 서버 설정의 앱 주소(APP_URL)로 만든다. 한 번만 받아 둔다.
+let appUrlPromise: Promise<string> | null = null;
+const appUrl = () => {
+  appUrlPromise ??= getAuthConfig()
+    .then((config) => (config.appUrl || window.location.origin).replace(/\/+$/, ''))
+    .catch(() => {
+      appUrlPromise = null;
+      return window.location.origin;
+    });
+  return appUrlPromise;
+};
+
+/** Slack 앱에서도 ToGather Drive 화면으로 열리는 첨부 파일 링크 */
+const togatherFileLink = async (workspaceId: string, fileId: string) =>
+  `${await appUrl()}/workspaces/${workspaceId}/drive?file=${encodeURIComponent(fileId)}`;
 
 /**
  * 메시지 입력창. 전송에 실패하면 입력 내용을 그대로 두고 다시 보낼 수 있게 한다. (UI-04)
@@ -29,7 +46,8 @@ export default function Composer({
   onSubmit: (text: string) => Promise<void>;
   onCancel?: () => void;
   /**
-   * 파일 첨부: 고른 파일은 전송할 때 Google Drive(고른 폴더)에 올리고, 메시지에 Drive 링크를 붙여 보낸다.
+   * 파일 첨부: 고른 파일은 전송할 때 Google Drive(고른 폴더)에 올리고, 메시지에 ToGather Drive 링크를 붙여 보낸다.
+   * (Slack 앱에서 눌러도 Google Drive가 아니라 ToGather Drive 화면이 열린다)
    * 전송하지 않으면 Drive에도 올리지 않는다.
    */
   attachToDrive?: boolean;
@@ -69,12 +87,12 @@ export default function Composer({
         let link = uploaded?.key === key ? uploaded : null;
         if (!link) {
           const result = await uploadDriveFile(workspaceId, folders.folderId, file);
-          if (!result.deepLink) throw new Error('Drive에 올린 파일의 링크를 확인하지 못했어요.');
-          link = { key, link: result.deepLink, name: result.title ?? file.name };
+          if (!result.externalId) throw new Error('Drive에 올린 파일을 확인하지 못했어요.');
+          link = { key, link: await togatherFileLink(workspaceId, result.externalId), name: result.title ?? file.name };
           setUploaded(link);
           folders.remember();
         }
-        const attachment = `📎 <${link.link}|${slackLabel(link.name)}> (Google Drive)`;
+        const attachment = `📎 <${link.link}|${slackLabel(link.name)}> (ToGather Drive)`;
         body = body ? `${body}\n${attachment}` : attachment;
       }
       await onSubmit(body);

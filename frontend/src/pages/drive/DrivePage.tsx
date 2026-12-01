@@ -29,6 +29,7 @@ import {
   getDriveDirectFiles,
   getDriveDownloadUrl,
   getDriveFiles,
+  getDriveFileStatuses,
   getDriveOwnership,
   getDriveSubfolders,
   getDriveUploadCandidates,
@@ -1182,7 +1183,23 @@ function DriveContent({ workspaceId }: { workspaceId: string }) {
     const file = files.find(item => item.externalId === linkedFileId);
     setSearchParams(params => { params.delete('file'); return params; }, { replace: true });
     if (!file) {
-      setError('이 파일을 ToGather Drive에서 찾을 수 없어요. 연동한 폴더 밖에 있거나 아직 동기화되지 않았을 수 있어요.');
+      // 휴지통에 있으면 휴지통을 열어 그 파일의 상세(삭제 시각 · 원래 위치)를 보여 준다.
+      const trashed = trashFiles.find(item => item.itemId === linkedFileId);
+      if (trashed) {
+        setShowTrash(true);
+        setQuery('');
+        setSelectedTrashKey(trashKey(trashed));
+        setError(null);
+        return;
+      }
+      const notFound = '이 파일을 ToGather Drive에서 찾을 수 없어요. 연동한 폴더 밖에 있거나 아직 동기화되지 않았을 수 있어요.';
+      getDriveFileStatuses(workspaceId, [linkedFileId])
+        .then(statuses => setError(statuses[linkedFileId] === 'DELETED'
+          ? '삭제된 파일이에요. Google Drive에서 지워져서 더 이상 열 수 없어요. 메시지와 연결된 기록은 그대로 남아 있어요.'
+          : statuses[linkedFileId] === 'TRASHED'
+            ? '휴지통으로 이동된 파일이에요. 휴지통에서 복원하면 다시 열 수 있어요.'
+            : notFound))
+        .catch(() => setError(notFound));
       return;
     }
     setShowTrash(false);
@@ -1191,7 +1208,8 @@ function DriveContent({ workspaceId }: { workspaceId: string }) {
     setQuery('');
     setSelectedId(file.contentRefId);
     if (canPreviewDriveFile(file)) setPreviewFile(file);
-  }, [linkedFileId, loading, files, setSearchParams]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkedFileId, loading, files, trashFiles, setSearchParams]);
 
   useEffect(() => {
     if (!previewFile) return;
@@ -1264,12 +1282,14 @@ function DriveContent({ workspaceId }: { workspaceId: string }) {
 
       {error && (
         <div role="alert" className="alert alert-error">
-          {error}
+          <span className="min-w-0 flex-1">{error}</span>
+          <button type="button" className="alert-close" aria-label="알림 닫기" onClick={() => setError(null)}>✕</button>
         </div>
       )}
       {notice && (
         <div role="status" className="alert alert-success">
-          {notice}
+          <span className="min-w-0 flex-1">{notice}</span>
+          <button type="button" className="alert-close" aria-label="알림 닫기" onClick={() => setNotice(null)}>✕</button>
         </div>
       )}
 
@@ -1464,7 +1484,8 @@ function DriveContent({ workspaceId }: { workspaceId: string }) {
 
           {/* 연결된 폴더 드롭다운 · 하위 폴더 탐색 */}
           {folderIds.length > 0 && !showTrash && (
-            <div className="border-b border-[var(--border-soft)] px-5 pb-3">
+            // 새 폴더 입력줄이 열려 있으면 그 아래 구분선에 붙지 않도록 위쪽 여백을 둔다.
+            <div className={`border-b border-[var(--border-soft)] px-5 pb-3${newFolderName !== null && createFolderParentId ? ' pt-3' : ''}`}>
               <DriveFolderPicker workspaceId={workspaceId}
                 folders={browseRootFolders} connectedCount={folderIds.length}
                 activeFolderId={activeFolderId} path={folderPath} disabled={loading || isBusy || folderHierarchyLoading || folderHierarchyError != null}

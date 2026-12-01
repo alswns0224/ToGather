@@ -150,3 +150,7 @@ export const getConflicts = (w: string, id: number, startAt: string) =>
   http.get<MeetingConflict[]>(base(w, `/${id}/conflicts?startAt=${encodeURIComponent(startAt)}`));
 export const retryCalendar = (w: string, id: number) =>
   http.post<MeetingDetailResponse>(base(w, `/${id}/calendar-retry`));
+
+/** 안건 변경: 다른 팀 작업으로 바꾸거나(taskId), 직접 입력 안건의 제목을 고친다(title). (SD-10-04) */
+export const changeAgenda = (w: string, id: number, agendaId: number, body: { taskId: number } | { title: string }) =>
+  http.patch<MeetingDetailResponse>(base(w, `/${id}/agendas/${agendaId}`), body);

@@ -26,6 +26,7 @@ import MeetingEditForm from './MeetingEditForm';
 import MeetingFormIcon from './MeetingFormIcon';
 import './MeetingAvailabilityGrid.css';
 import MeetingAgendaCard from './MeetingAgendaCard';
+import MeetingDateTimePicker from './MeetingDateTimePicker';
 import { useAsync } from '../../hooks/useAsync';
 import { ErrorBox, Loading } from '../../components/Status';
 import { MUTED } from '../../components/ui';
@@ -168,6 +169,22 @@ export default function MeetingDetailPage() {
             </div>
           )}
 
+          {/* 취소했지만 Google Calendar 일정을 지우지 못한 경우 (SD-10-03) */}
+          {m.status === 'CANCELED' && m.calendarSyncFailed && (
+            <div className="alert alert-error">
+              <span>
+                회의는 취소됐지만 Google Calendar 일정을 지우지 못했어요. 팀원 캘린더에 이 회의가 아직 남아 있을 수 있어요.
+                <span className="block text-xs">Calendar 연동 상태를 확인한 뒤 다시 지워 주세요.</span>
+              </span>
+              {m.canManage && (
+                <button className="btn btn-small" disabled={acting} onClick={() =>
+                  run(() => retryCalendar(workspaceId, m.meetingId))}>
+                  {acting ? '지우는 중...' : 'Calendar 일정 다시 지우기'}
+                </button>
+              )}
+            </div>
+          )}
+
           <Agendas workspaceId={workspaceId} meeting={m} busy={acting} onChange={run} />
 
           {scheduling && (
@@ -248,7 +265,8 @@ function Agendas({
       {meeting.agendas.length === 0 && <span className="text-[13px] text-[var(--muted)]">안건이 없습니다.</span>}
       {meeting.agendas.map((agenda) => (
         <MeetingAgendaCard key={`${workspaceId}/${meeting.meetingId}/${agenda.agendaId}/${agenda.taskId}`}
-          workspaceId={workspaceId} agenda={agenda} editable={editable}
+          workspaceId={workspaceId} meetingId={meeting.meetingId} agenda={agenda} editable={editable}
+          busy={busy} usedTaskIds={used} onChange={onChange}
           onRemove={() => onChange(() => deleteAgenda(workspaceId, meeting.meetingId, agenda.agendaId))} />
       ))}
       {adding && (
@@ -665,19 +683,34 @@ function Recommendations({
 
   const picked = candidates?.find((c) => c.startAt === pickedStartAt) ?? candidates?.[0] ?? null;
 
+  // 추천 후보 말고 후보 기간 안의 시간을 직접 골라 확정할 수도 있다. (SD-10-09)
+  const [manual, setManual] = useState(false);
+  const [manualStartAt, setManualStartAt] = useState(meeting.candidateStartAt.slice(0, 16));
+  const periodStart = fromLocalIso(meeting.candidateStartAt);
+  const periodEnd = fromLocalIso(meeting.candidateEndAt);
+  const latestStart = new Date(periodEnd.getTime() - meeting.durationMinutes * 60_000);
+  const manualStart = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(manualStartAt) ? fromLocalIso(manualStartAt) : null;
+  const manualValid = !!manualStart && !Number.isNaN(manualStart.getTime())
+    && manualStart >= periodStart && manualStart <= latestStart;
+  const chosen = manual
+    ? manualValid && manualStart
+      ? { startAt: toLocalIso(manualStart), endAt: toLocalIso(new Date(manualStart.getTime() + meeting.durationMinutes * 60_000)) }
+      : null
+    : picked;
+
   // 확정 직전에 참여자들의 지금 일정을 다시 확인한다. 응답한 뒤에 다른 회의가 잡혔을 수 있다.
   const confirm = async () => {
-    if (!picked) return;
+    if (!chosen) return;
     let conflicts;
     try {
-      conflicts = await getConflicts(workspaceId, meeting.meetingId, picked.startAt);
+      conflicts = await getConflicts(workspaceId, meeting.meetingId, chosen.startAt);
     } catch (err) {
       setError(err as Error);
       return;
     }
     if (conflicts.length === 0) {
-      if (window.confirm(`${formatDateTime(picked.startAt)}로 회의를 확정할까요? 팀 캘린더와 참여자 캘린더에 일정과 화상 회의 링크가 등록됩니다.`)) {
-        onConfirm(picked.startAt, false);
+      if (window.confirm(`${formatDateTime(chosen.startAt)}로 회의를 확정할까요? 팀 캘린더와 참여자 캘린더에 일정과 화상 회의 링크가 등록됩니다.`)) {
+        onConfirm(chosen.startAt, false);
       }
       return;
     }
@@ -685,11 +718,11 @@ function Recommendations({
       .map((c) => `· ${c.name ?? '참여자'}님: ${c.reasons.map((r) => `'${r}'`).join(', ')}`)
       .join('\n');
     const proceed = window.confirm(
-      `${formatDateTime(picked.startAt)}에 이미 다른 일정이 있는 참여자가 있어요.\n${lines}\n\n` +
+      `${formatDateTime(chosen.startAt)}에 이미 다른 일정이 있는 참여자가 있어요.\n${lines}\n\n` +
         '그래도 확정할까요?\n(취소를 누르면 지금 일정을 기준으로 다시 추천합니다.)',
     );
-    if (proceed) onConfirm(picked.startAt, true);
-    else void recommend();
+    if (proceed) onConfirm(chosen.startAt, true);
+    else if (!manual) void recommend();
   };
 
   return (
@@ -723,14 +756,14 @@ function Recommendations({
         <>
           <div className="flex flex-col gap-2.5">
             {candidates.slice(0, visible).map((c) => {
-              const active = picked?.candidateId === c.candidateId;
+              const active = !manual && picked?.candidateId === c.candidateId;
               const all = c.availableCount === c.participantCount;
               return (
                 <button
                   key={c.candidateId}
                   type="button"
                   className={`meeting-cand${active ? ' active' : ''}`}
-                  onClick={() => setPickedStartAt(c.startAt)}
+                  onClick={() => { setManual(false); setPickedStartAt(c.startAt); }}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-2">
@@ -760,22 +793,46 @@ function Recommendations({
               </button>
             )}
           </div>
-
-          <div className="flex flex-col gap-2.5 border-t border-[var(--border-soft)] pt-3">
-            <div className="text-xs font-bold text-[var(--muted)]">선택한 시간</div>
-            <div className="rounded-[10px] bg-[var(--surface-2)] px-3 py-2.5 text-sm font-bold">
-              {picked ? `${formatDateTime(picked.startAt)} - ${formatTime(picked.endAt)}` : '-'}
-            </div>
-            {meeting.canManage ? (
-              <button type="button" className="btn btn-primary !h-11 w-full" onClick={confirm} disabled={!picked}>
-                이 시간으로 확정
-              </button>
-            ) : (
-              <div className="text-center text-xs text-[var(--muted)]">회의를 만든 사람이나 팀장·관리자가 확정할 수 있어요.</div>
-            )}
-            <div className="text-center text-xs text-[var(--muted)]">📅 확정하면 팀 캘린더에 등록돼요.</div>
-          </div>
         </>
+      )}
+
+      {meeting.canManage && (
+        <div className={`meeting-cand${manual ? ' active' : ''}`} role="group" aria-label="직접 시간 입력">
+          <button type="button" className="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left text-[var(--text)]"
+            onClick={() => setManual(true)}>
+            <span className={`meeting-radio${manual ? ' on' : ''}`} />
+            <strong className="text-sm">직접 시간 입력</strong>
+          </button>
+          {manual && (
+            <div className="pl-6">
+              <MeetingDateTimePicker label="시작 시각" value={manualStartAt} invalid={!manualValid}
+                min={meeting.candidateStartAt.slice(0, 10)} max={toLocalIso(latestStart).slice(0, 10)}
+                onChange={setManualStartAt} />
+              <p className={`m-0 mt-1.5 text-[11px] ${manualValid ? 'text-[var(--muted)]' : 'text-[var(--danger)]'}`}>
+                {manualValid
+                  ? `${meeting.durationMinutes}분 회의 · 후보 기간 안에서 고를 수 있어요.`
+                  : `후보 기간(${formatDateTime(meeting.candidateStartAt)} ~ ${formatDateTime(meeting.candidateEndAt)}) 안에 끝나는 시간을 골라 주세요.`}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {(chosen || meeting.canManage) && (
+        <div className="flex flex-col gap-2.5 border-t border-[var(--border-soft)] pt-3">
+          <div className="text-xs font-bold text-[var(--muted)]">선택한 시간</div>
+          <div className="rounded-[10px] bg-[var(--surface-2)] px-3 py-2.5 text-sm font-bold">
+            {chosen ? `${formatDateTime(chosen.startAt)} - ${formatTime(chosen.endAt)}` : '-'}
+          </div>
+          {meeting.canManage ? (
+            <button type="button" className="btn btn-primary !h-11 w-full" onClick={confirm} disabled={!chosen}>
+              이 시간으로 확정
+            </button>
+          ) : (
+            <div className="text-center text-xs text-[var(--muted)]">회의를 만든 사람이나 팀장·관리자가 확정할 수 있어요.</div>
+          )}
+          <div className="text-center text-xs text-[var(--muted)]">📅 확정하면 팀 캘린더에 등록돼요.</div>
+        </div>
       )}
     </div>
   );

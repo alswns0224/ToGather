@@ -110,7 +110,7 @@ public class DiscussionAnalyzer {
             }
             List<Long> evidence = (item.evidence() == null ? List.<String>of() : item.evidence()).stream()
                     .map(refByLabel::get).filter(Objects::nonNull).distinct().toList();
-            candidates.add(new Candidate(type, item.content().strip(), evidence, blankToNull(item.assignee()),
+            candidates.add(new Candidate(type, stripTrailingPeriod(item.content()), evidence, blankToNull(item.assignee()),
                     parseDate(item.dueDate()), parseDateTime(item.datetime()),
                     item.participants() == null ? List.of() : item.participants().stream()
                             .filter(Objects::nonNull).distinct().toList(), parseTime(item.dueTime()),
@@ -181,5 +181,14 @@ public class DiscussionAnalyzer {
 
     private static String blankToNull(String value) {
         return value == null || value.isBlank() || "null".equalsIgnoreCase(value) ? null : value.strip();
+    }
+
+    /** 개조식이므로 끝의 마침표는 뗀다. (예: "발표자 백민준 결정." → "발표자 백민준 결정") */
+    static String stripTrailingPeriod(String content) {
+        String text = content.strip();
+        while (text.endsWith(".") || text.endsWith("。")) {
+            text = text.substring(0, text.length() - 1).stripTrailing();
+        }
+        return text.isEmpty() ? content.strip() : text;
     }
 }

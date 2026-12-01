@@ -627,3 +627,20 @@ export function canPreviewDriveFile(
 
   return supportedExtensions.has(extension);
 }
+
+// =====================================================================
+// Drive 파일 상태 (Slack 첨부 링크의 "휴지통으로 이동됨 / 삭제된 파일" 표시)
+// =====================================================================
+
+/** TRASHED: ToGather·Google 휴지통, DELETED: 원본이 지워짐. 정상이거나 모르는 파일은 응답에 없다. */
+export type DriveFileStatus = 'TRASHED' | 'DELETED';
+
+export const getDriveFileStatuses = (workspaceId: string, ids: string[]) =>
+  http.get<Record<string, DriveFileStatus>>(
+    ws(workspaceId, `/drive/files/status?${ids.map((id) => `ids=${encodeURIComponent(id)}`).join('&')}`),
+  );
+
+export const DRIVE_FILE_STATUS_TEXT: Record<DriveFileStatus, string> = {
+  TRASHED: '휴지통으로 이동된 파일',
+  DELETED: '삭제된 파일',
+};

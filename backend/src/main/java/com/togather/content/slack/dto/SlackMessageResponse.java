@@ -1,6 +1,5 @@
 package com.togather.content.slack.dto;
 
-import com.togather.content.slack.service.SlackMessageFormat.Attachment;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -12,7 +11,7 @@ import java.util.List;
  * @param mine     로그인 사용자가 쓴 메시지인지 (수정·삭제 버튼 표시)
  */
 public record SlackMessageResponse(Long contentRefId, String channelId, String ts, String authorId,
-                                   String authorName, String text, List<Attachment> attachments,
+                                   String authorName, String text, List<SlackAttachmentResponse> attachments,
                                    LocalDateTime createdAt, boolean edited, int replyCount, String deepLink,
                                    boolean isOriginDeleted, boolean syncFailed, boolean mine) {
 }

@@ -96,7 +96,7 @@ class SlackContentServiceTest extends IntegrationTestSupport {
         assertThat(root.text()).isEqualTo("회의는 @민준 목요일로 할까요?");
         assertThat(root.replyCount()).isEqualTo(1);
         assertThat(root.mine()).isTrue();
-        assertThat(root.attachments()).extracting(SlackMessageFormat.Attachment::name).containsExactly("회의록.docx");
+        assertThat(root.attachments()).extracting(com.togather.content.slack.dto.SlackAttachmentResponse::name).containsExactly("회의록.docx");
         assertThat(root.deepLink()).isEqualTo("https://team.slack.com/archives/C1/p" + ROOT_TS.replace(".", ""));
     }
 

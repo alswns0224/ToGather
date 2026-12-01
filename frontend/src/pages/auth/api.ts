@@ -9,6 +9,8 @@ export interface LoginUser {
 
 export interface AuthConfig {
   googleEnabled: boolean;
+  /** 브라우저 기준 앱 주소 (서버 설정 APP_URL) */
+  appUrl: string;
 }
 
 export const getMe = () => http.get<LoginUser>('/auth/me');

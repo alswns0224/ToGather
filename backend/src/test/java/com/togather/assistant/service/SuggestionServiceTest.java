@@ -79,9 +79,11 @@ class SuggestionServiceTest extends IntegrationTestSupport {
         when(slackApiClient.findUserByEmail("token", "cj@test.com")).thenReturn(new SlackUser("U1", "철준", "cj@test.com"));
         when(slackApiClient.findUserByEmail("token", "mj@test.com")).thenReturn(new SlackUser("U2", "민준", "mj@test.com"));
 
-        save(Provider.SLACK, ContentType.MESSAGE, "C1:1", null, "U2", "민준", "<@U1> 금요일 3시에 기획 회의해요", now.minusHours(3));
-        save(Provider.SLACK, ContentType.MESSAGE, "C1:2", null, "U1", "철준", "제가 발표 자료 초안 만들게요", now.minusHours(2));
-        save(Provider.SLACK, ContentType.MESSAGE, "C1:3", null, "U2", "민준", "다른 사람 이야기", now.minusHours(1));
+        // 팀 채널 대화는 논의 정리에서 다루므로 AI 업무 보조는 보지 않는다. (내 멘션·내 메시지여도)
+        save(Provider.SLACK, ContentType.MESSAGE, "C1:1", null, "U2", "민준", "<@U1> 채널에서 금요일 회식해요", now.minusHours(3));
+        save(Provider.SLACK, ContentType.MESSAGE, "C1:2", null, "U1", "철준", "채널에서 제가 포스터 만들게요", now.minusHours(2));
+        save(Provider.GMAIL, ContentType.MAIL, "mail-a", userId, null, "민준", "금요일 3시에 기획 회의해요", now.minusHours(2));
+        save(Provider.GMAIL, ContentType.MAIL, "mail-b", userId, null, "조교", "발표 자료 초안 만들어 주세요", now.minusHours(3));
         save(Provider.GMAIL, ContentType.MAIL, "mail-1", userId, null, "교수님", "다음 주 중에 면담 가능할까요?", now.minusHours(4));
         save(Provider.GMAIL, ContentType.MAIL, "mail-2", otherId, null, "누군가", "민준의 메일", now.minusHours(4));
     }
@@ -95,7 +97,7 @@ class SuggestionServiceTest extends IntegrationTestSupport {
 
         DetectResultResponse result = suggestionService.detectCandidates(workspaceId, userId, null);
 
-        assertThat(result.scannedMessages()).isEqualTo(3); // 내 멘션, 내 메시지, 내 메일 (남의 메시지·메일 제외)
+        assertThat(result.scannedMessages()).isEqualTo(3); // 내 메일 3개 (팀 채널 대화·남의 메일 제외)
         assertThat(result.created()).extracting(SuggestionDTO::title)
                 .containsExactlyInAnyOrder("발표 자료 초안 작성", "교수님 면담"); // 근거 번호가 틀린 후보는 버림
         SuggestionDTO meeting = result.created().stream().filter(s -> s.title().equals("교수님 면담")).findFirst()
@@ -113,13 +115,13 @@ class SuggestionServiceTest extends IntegrationTestSupport {
 
         suggestionService.detectCandidates(workspaceId, userId, null);
 
-        verify(gmailContentService).getContentsByUser(workspaceId, userId);
+        verify(gmailContentService).syncNow(workspaceId, userId);
     }
 
     @Test
-    void Gmail_동기화가_실패해도_Slack_메시지로_후보를_찾는다() {
-        when(gmailContentService.getContentsByUser(workspaceId, userId))
-                .thenThrow(new BusinessException(ErrorCode.REAUTH_REQUIRED));
+    void Gmail_동기화가_실패해도_저장된_메일로_후보를_찾는다() {
+        org.mockito.Mockito.doThrow(new BusinessException(ErrorCode.REAUTH_REQUIRED))
+                .when(gmailContentService).syncNow(workspaceId, userId);
         when(geminiClient.generateJson(anyString(), eq(AiResult.class))).thenReturn(new AiResult(List.of(
                 new AiCandidate("TASK", "발표 자료 초안 작성", "s2", null, null))));
 
@@ -148,7 +150,7 @@ class SuggestionServiceTest extends IntegrationTestSupport {
         SuggestionDTO first = suggestionService.detectCandidates(workspaceId, userId, null).created().getFirst();
         suggestionService.approveTask(workspaceId, userId, first.suggestionId());
 
-        save(Provider.SLACK, ContentType.MESSAGE, "C1:4", null, "U1", "철준", "발표 자료 초안 작성 다시 확인", now);
+        save(Provider.GMAIL, ContentType.MAIL, "mail-c", userId, null, "조교", "발표 자료 초안 작성 다시 확인", now);
         when(geminiClient.generateJson(anyString(), eq(AiResult.class))).thenReturn(new AiResult(List.of(
                 new AiCandidate("TASK", "발표 자료 초안 작성!", "s1", null, null))));
 
@@ -225,7 +227,7 @@ class SuggestionServiceTest extends IntegrationTestSupport {
     }
 
     @Test
-    void 내가_참여한_스레드의_다른_사람_메시지도_함께_본다() {
+    void 팀_채널_대화는_보지_않는다() {
         ContentRefDTO root = save(Provider.SLACK, ContentType.MESSAGE, "T:root", null, "U2", "민준",
                 "다음 주 화요일 3시에 리허설 하자", now.minusMinutes(30));
         saveReply("T:r1", root.contentRefId(), "U1", "철준", "좋아요", now.minusMinutes(20));
@@ -233,41 +235,25 @@ class SuggestionServiceTest extends IntegrationTestSupport {
 
         DetectResultResponse result = suggestionService.detectCandidates(workspaceId, userId, null);
 
-        // 내 멘션, 내 메시지, 내 메일 + 내가 답한 스레드의 루트(민준)와 내 답글
-        assertThat(result.scannedMessages()).isEqualTo(5);
-        verify(geminiClient).generateJson(org.mockito.ArgumentMatchers.contains("리허설 하자"), eq(AiResult.class));
+        assertThat(result.scannedMessages()).isEqualTo(3); // 내 메일만
+        verify(geminiClient, never()).generateJson(org.mockito.ArgumentMatchers.contains("리허설 하자"), eq(AiResult.class));
+        verify(geminiClient, never()).generateJson(org.mockito.ArgumentMatchers.contains("채널에서"), eq(AiResult.class));
     }
 
     @Test
-    void 논의_정리에서_확정한_스레드의_후보는_숨기고_다시_찾지_않는다() {
-        ContentRefDTO root = save(Provider.SLACK, ContentType.MESSAGE, "T:root", null, "U1", "철준",
-                "시연 준비는 내가 맡을게", now.minusMinutes(30));
-        when(geminiClient.generateJson(anyString(), eq(AiResult.class))).thenReturn(new AiResult(List.of(
-                new AiCandidate("TASK", "시연 준비", "s1", null, null))));
-        DetectResultResponse first = suggestionService.detectCandidates(workspaceId, userId, null);
-        assertThat(first.created()).extracting(SuggestionDTO::title).containsExactly("시연 준비");
-
-        // 확정 전에 달린 답글(아직 살펴보지 않음)과, 그 스레드의 논의 정리 확정
-        saveReply("T:r0", root.contentRefId(), "U2", "민준", "성능 측정은 금요일까지 할게", now.minusMinutes(25));
-        when(analysisService.getConfirmedCoverage(anyCollection()))
-                .thenReturn(Map.of(root.contentRefId(), now.minusMinutes(10)));
+    void 예전에_팀_채널_대화에서_찾은_후보는_목록에_보이지_않는다() {
+        Long channel = save(Provider.SLACK, ContentType.MESSAGE, "T:old", null, "U1", "철준", "시연 준비는 내가 맡을게",
+                now.minusMinutes(30)).contentRefId();
+        suggestionRepository.save(new com.togather.assistant.domain.Suggestion(userId, SuggestionType.TASK, channel,
+                "시연 준비", null, null));
 
         assertThat(suggestionService.getSuggestions(workspaceId, userId, null)).isEmpty();
-
-        saveReply("T:r1", root.contentRefId(), "U1", "철준", "발표 대본도 내가 쓸게", now.minusMinutes(5));
-        org.mockito.Mockito.clearInvocations(geminiClient);
-        when(geminiClient.generateJson(anyString(), eq(AiResult.class))).thenReturn(new AiResult(List.of()));
-        DetectResultResponse second = suggestionService.detectCandidates(workspaceId, userId, null);
-
-        // 확정한 범위의 답글은 보내지 않고, 확정 뒤에 달린 답글만 본다.
-        assertThat(second.scannedMessages()).isEqualTo(1);
-        verify(geminiClient).generateJson(org.mockito.ArgumentMatchers.contains("발표 대본도 내가 쓸게"), eq(AiResult.class));
     }
 
     @Test
     void 메시지가_많으면_나눠서_AI에_보내고_일부가_실패해도_나머지_후보는_만든다() {
         for (int i = 0; i < 25; i++) {
-            save(Provider.SLACK, ContentType.MESSAGE, "many:" + i, null, "U1", "철준", "메모 " + i, now.minusMinutes(60 - i));
+            save(Provider.GMAIL, ContentType.MAIL, "many:" + i, userId, null, "누군가", "메모 " + i, now.minusMinutes(60 - i));
         }
         when(geminiClient.generateJson(anyString(), eq(AiResult.class)))
                 .thenReturn(new AiResult(List.of(new AiCandidate("TASK", "보고서 정리", "s1", null, null))))
@@ -275,7 +261,7 @@ class SuggestionServiceTest extends IntegrationTestSupport {
 
         DetectResultResponse result = suggestionService.detectCandidates(workspaceId, userId, null);
 
-        // 28개(내 멘션·메시지·메일 3 + 25) → 20개, 8개 두 묶음. 하나만 성공
+        // 28개(내 메일 3 + 25) → 20개, 8개 두 묶음. 하나만 성공
         verify(geminiClient, org.mockito.Mockito.times(2)).generateJson(anyString(), eq(AiResult.class));
         assertThat(result.created()).extracting(SuggestionDTO::title).containsExactly("보고서 정리");
         assertThat(result.scannedMessages()).isLessThan(28);
@@ -292,7 +278,7 @@ class SuggestionServiceTest extends IntegrationTestSupport {
 
         DetectResultResponse result = suggestionService.detectCandidates(workspaceId, userId, null);
 
-        assertThat(result.scannedMessages()).isEqualTo(3); // 내 멘션, 내 메시지, 받은 메일만
+        assertThat(result.scannedMessages()).isEqualTo(3); // 받은 메일만
         verify(geminiClient, never()).generateJson(org.mockito.ArgumentMatchers.contains("리허설은 화요일"), eq(AiResult.class));
     }
 
@@ -300,6 +286,107 @@ class SuggestionServiceTest extends IntegrationTestSupport {
                                     LocalDateTime at) {
         return contentRefService.upsert(new ContentRefUpsert(workspaceId, null, Provider.SLACK, ContentType.MESSAGE,
                 originId + ":" + workspaceId, "C1", parentRefId, "#general", text, null, at, at, author, authorName));
+    }
+
+    @Autowired
+    private com.togather.assistant.repository.SuggestionRepository suggestionRepository;
+
+    @Test
+    void 한_명이_팀_작업으로_등록하면_다른_팀원에게_생긴_같은_후보는_내린다() {
+        Long thirdId = createUser("찬서", "cs@test.com");
+        addMember(workspaceId, thirdId, "MEMBER");
+        Long source = save(Provider.SLACK, ContentType.MESSAGE, "C1:9", null, "U2", "민준", "발표 자료 누가 정리해요?",
+                now.minusMinutes(30)).contentRefId();
+        var mine = suggestionRepository.save(new com.togather.assistant.domain.Suggestion(userId, SuggestionType.TASK,
+                source, "발표 자료 정리", null, LocalDate.now()));
+        var others = suggestionRepository.save(new com.togather.assistant.domain.Suggestion(otherId,
+                SuggestionType.TASK, source, "발표자료 정리!", null, null));
+        // 같은 메시지에서 다른 할 일이 하나 더 나온 사람: 제목이 같은 것만 내린다.
+        var thirdSame = suggestionRepository.save(new com.togather.assistant.domain.Suggestion(thirdId,
+                SuggestionType.TASK, source, "발표 자료 정리", null, null));
+        var thirdOther = suggestionRepository.save(new com.togather.assistant.domain.Suggestion(thirdId,
+                SuggestionType.TASK, source, "포스터 인쇄", null, null));
+        var otherSchedule = suggestionRepository.save(new com.togather.assistant.domain.Suggestion(otherId,
+                SuggestionType.SCHEDULE, source, "발표 리허설", now.plusDays(1), null));
+
+        suggestionService.approveTeamTask(workspaceId, userId, mine.getSuggestionId(), userId);
+
+        assertThat(status(others.getSuggestionId())).isEqualTo(com.togather.common.enums.SuggestionStatus.DISMISSED);
+        assertThat(status(thirdSame.getSuggestionId())).isEqualTo(com.togather.common.enums.SuggestionStatus.DISMISSED);
+        assertThat(status(thirdOther.getSuggestionId())).isEqualTo(com.togather.common.enums.SuggestionStatus.PENDING);
+        assertThat(status(otherSchedule.getSuggestionId())).isEqualTo(com.togather.common.enums.SuggestionStatus.PENDING);
+    }
+
+    @Test
+    void 개인_캘린더에_등록하면_다른_팀원_후보는_그대로_둔다() {
+        Long source = save(Provider.SLACK, ContentType.MESSAGE, "C1:10", null, "U2", "민준", "내일 3시 리허설",
+                now.minusMinutes(30)).contentRefId();
+        var mine = suggestionRepository.save(new com.togather.assistant.domain.Suggestion(userId,
+                SuggestionType.SCHEDULE, source, "리허설", now.plusDays(1), null));
+        var others = suggestionRepository.save(new com.togather.assistant.domain.Suggestion(otherId,
+                SuggestionType.SCHEDULE, source, "리허설", now.plusDays(1), null));
+        when(calendarContentService.createPersonalEvent(eq(workspaceId), eq(userId), any())).thenReturn(
+                new ContentRefDTO(source, Provider.GOOGLE_CALENDAR, ContentType.EVENT, "e1", "리허설", null, null, null,
+                        now, 0, false));
+
+        suggestionService.approveSchedule(workspaceId, userId, mine.getSuggestionId(), null);
+
+        assertThat(status(others.getSuggestionId())).isEqualTo(com.togather.common.enums.SuggestionStatus.PENDING);
+    }
+
+    @Test
+    void 내가_보낸_DM에서_나온_후보는_보여_주지_않는다() {
+        when(integrationService.findOwnExternalAccountId(workspaceId, userId, Provider.SLACK))
+                .thenReturn(Optional.of("T1:U1"));
+        Long mine = save(Provider.SLACK, ContentType.MESSAGE, "dm:mine", userId, "U1", "철준",
+                "내일 오전 10시에 영상 같이 봐줘", now.minusMinutes(10)).contentRefId();
+        Long theirs = save(Provider.SLACK, ContentType.MESSAGE, "dm:theirs", userId, "U2", "민준",
+                "내일 오후 3시에 자료 봐줘", now.minusMinutes(5)).contentRefId();
+        suggestionRepository.save(new com.togather.assistant.domain.Suggestion(userId, SuggestionType.SCHEDULE, mine,
+                "영상 검토", now.plusDays(1), null));
+        suggestionRepository.save(new com.togather.assistant.domain.Suggestion(userId, SuggestionType.SCHEDULE, theirs,
+                "자료 검토", now.plusDays(1), null));
+
+        assertThat(suggestionService.getSuggestions(workspaceId, userId, null))
+                .extracting(SuggestionDTO::title).containsExactly("자료 검토");
+    }
+
+    private Long saveMail(Long workspace, String gmailId, String subject, String body, LocalDateTime at) {
+        return contentRefService.upsert(new ContentRefUpsert(workspace, userId, Provider.GMAIL, ContentType.MAIL,
+                gmailId, null, null, subject, body, null, at, at, null, "교수님")).contentRefId();
+    }
+
+    @Test
+    void 다른_워크스페이스에서_나온_내_메일_후보도_보이고_여기서_처리할_수_있다() {
+        Long other = createWorkspace(userId);
+        Long mail = saveMail(other, "gm-1", "면담 안내", "다음 주 화요일 3시에 면담해요", now.minusHours(1));
+        var candidate = suggestionRepository.save(new com.togather.assistant.domain.Suggestion(userId,
+                SuggestionType.SCHEDULE, mail, "교수님 면담", now.plusDays(7), null));
+
+        assertThat(suggestionService.getSuggestions(workspaceId, userId, null))
+                .extracting(SuggestionDTO::title).contains("교수님 면담");
+        suggestionService.dismissSuggestion(workspaceId, userId, candidate.getSuggestionId());
+        assertThat(suggestionService.getSuggestions(other, userId, null))
+                .extracting(SuggestionDTO::title).doesNotContain("교수님 면담"); // 한 곳에서 처리하면 모두에서 사라진다
+    }
+
+    @Test
+    void 다른_워크스페이스에서_이미_후보를_만든_메일은_다시_AI에_보내지_않는다() {
+        Long other = createWorkspace(userId);
+        Long there = saveMail(other, "gm-2", "보고서 마감", "보고서는 금요일까지 내 주세요", now.minusHours(1));
+        suggestionRepository.save(new com.togather.assistant.domain.Suggestion(userId, SuggestionType.TASK, there,
+                "보고서 제출", null, null));
+        saveMail(workspaceId, "gm-2", "보고서 마감", "보고서는 금요일까지 내 주세요", now.minusHours(1));
+        when(geminiClient.generateJson(anyString(), eq(AiResult.class))).thenReturn(new AiResult(List.of()));
+
+        suggestionService.detectCandidates(workspaceId, userId, null);
+
+        verify(geminiClient, never()).generateJson(org.mockito.ArgumentMatchers.contains("보고서는 금요일까지"),
+                eq(AiResult.class));
+    }
+
+    private com.togather.common.enums.SuggestionStatus status(Long suggestionId) {
+        return suggestionRepository.findById(suggestionId).orElseThrow().getStatus();
     }
 
     private ContentRefDTO save(Provider provider, ContentType type, String originId, Long owner, String author,

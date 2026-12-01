@@ -4,6 +4,7 @@ import type { SlackMessageResponse } from '../api';
 import { formatDateTime, formatTime } from '../../../utils/date';
 import Composer from './Composer';
 import LinkedMessageTasks from './LinkedMessageTasks';
+import SlackAttachment from './SlackAttachment';
 
 const AVATAR_COLORS = ['#F97316', '#7C3AED', '#0D9488', '#E11D48', '#2563EB', '#D97706'];
 
@@ -24,12 +25,6 @@ export function Avatar({ name }: { name: string | null }) {
       {(name ?? '?').slice(0, 1)}
     </span>
   );
-}
-
-/** 파일 이름의 확장자 (첨부 상자 표시용) */
-function ext(name: string) {
-  const m = /\.([a-z0-9]{1,5})$/i.exec(name);
-  return m ? m[1].toUpperCase() : 'FILE';
 }
 
 /**
@@ -123,26 +118,9 @@ export default function MessageItem({
           <p className={`pre slack-text${message.isOriginDeleted ? ' muted' : ''}`}><SlackText text={message.text} /></p>
         )}
 
-        {message.attachments.map((a, i) => {
-          const box = (
-            <>
-              <span className="slack-file-ext">{ext(a.name)}</span>
-              <span className="min-w-0">
-                <span className="block truncate text-xs font-bold">{a.name}</span>
-                <span className="block text-[11px] text-[var(--muted)]">첨부 파일</span>
-              </span>
-            </>
-          );
-          return a.url ? (
-            <a key={i} className="slack-file" href={a.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
-              {box}
-            </a>
-          ) : (
-            <span key={i} className="slack-file">
-              {box}
-            </span>
-          );
-        })}
+        {message.attachments.map((a, i) => (
+          <SlackAttachment key={i} workspaceId={workspaceId} channelId={message.channelId} ts={message.ts} attachment={a} />
+        ))}
 
         {deleteError && <div className="alert alert-error">삭제하지 못했습니다. {deleteError}</div>}
 

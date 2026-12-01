@@ -146,12 +146,26 @@ class SyncServiceTest {
         assertThat(adapter.contexts).hasSize(1);
     }
 
+    @Test
+    void 개인_서비스_즉시_동기화는_요청한_사용자_것만_1분_안이어도_바로_한다() {
+        SyncState mine = new SyncState(1L, Provider.SLACK, "", 7L);
+        mine.recordSuccess(SYNCED, null, java.time.LocalDateTime.now().minusSeconds(20));
+        when(stateService.getOrCreate(1L, Provider.SLACK, "", 7L)).thenReturn(mine);
+        adapter.targets = List.of(SyncTarget.personal(7L), SyncTarget.personal(8L));
+        adapter.result = new SyncResult(1, SYNCED.plusMinutes(5));
+
+        syncService.syncPersonalNow(1L, Provider.SLACK, 7L);
+
+        assertThat(adapter.contexts).extracting(SyncContext::ownerUserId).containsExactly(7L);
+    }
+
     static class FakeAdapter implements SyncAdapter {
 
         final List<SyncContext> contexts = new ArrayList<>();
         SyncResult result = new SyncResult(0, null);
         RuntimeException failure;
         RuntimeException targetsFailure;
+        List<SyncTarget> targets = List.of(SyncTarget.team("C1"));
 
         @Override
         public Provider provider() {
@@ -163,7 +177,7 @@ class SyncServiceTest {
             if (targetsFailure != null) {
                 throw targetsFailure;
             }
-            return List.of(SyncTarget.team("C1"));
+            return targets;
         }
 
         @Override

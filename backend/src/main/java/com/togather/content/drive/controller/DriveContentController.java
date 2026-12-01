@@ -18,7 +18,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import com.togather.content.service.ContentRefService;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -73,6 +76,29 @@ public class DriveContentController {
     private final DriveContentService driveContentService;
     private final DriveTrashService driveTrashService;
     private final WorkspaceAccessChecker workspaceAccessChecker;
+    private final ContentRefService contentRefService;
+
+    /** 상태를 한 번에 물을 수 있는 파일 수 */
+    private static final int MAX_STATUS_IDS = 100;
+
+    /**
+     * Drive 파일 ID별 상태. Slack 메시지의 첨부 링크에 "휴지통으로 이동됨 / 삭제된 파일"을 표시할 때 쓴다.
+     * 정상이거나 모르는 파일은 빠진다. 값: TRASHED(ToGather·Google 휴지통), DELETED(원본이 지워짐)
+     */
+    @GetMapping("/files/status")
+    public ApiResponse<Map<String, String>> getFileStatuses(
+        @LoginUser Long userId, @PathVariable Long workspaceId, @RequestParam List<String> ids
+    ) {
+        workspaceAccessChecker.checkMember(workspaceId, userId);
+        Map<String, String> statuses = new LinkedHashMap<>();
+        ids.stream().filter(id -> id != null && !id.isBlank()).distinct().limit(MAX_STATUS_IDS).forEach(id -> {
+            String status = contentRefService.driveFileStatus(workspaceId, id);
+            if (status != null) {
+                statuses.put(id, status);
+            }
+        });
+        return ApiResponse.ok(statuses);
+    }
 
     @GetMapping("/upload-candidates")
     public ApiResponse<List<DriveUploadCandidate>> getUploadCandidates(

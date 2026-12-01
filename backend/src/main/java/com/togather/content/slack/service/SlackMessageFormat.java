@@ -55,6 +55,19 @@ public final class SlackMessageFormat {
         return new Parsed(String.join("\n", textLines).strip(), attachments);
     }
 
+    // Slack 파일 링크(permalink): https://{팀}.slack.com/files/{사용자 ID}/{파일 ID}/{이름}
+    private static final java.util.regex.Pattern SLACK_FILE_URL =
+            java.util.regex.Pattern.compile("^https://[\\w.-]+\\.slack\\.com/files/[A-Z0-9]+/(F[A-Z0-9]+)(?:/|$)");
+
+    /** Slack에 올린 파일의 링크면 파일 ID, 아니면 null (예: ToGather에서 보낸 Drive 링크 첨부) */
+    public static String slackFileId(String url) {
+        if (url == null) {
+            return null;
+        }
+        java.util.regex.Matcher m = SLACK_FILE_URL.matcher(url);
+        return m.find() ? m.group(1) : null;
+    }
+
     /** content_ref.origin_id: 채널 ID와 메시지 ts (ts는 채널 안에서만 유일하다) */
     public static String originId(String channelId, String ts) {
         return channelId + ":" + ts;

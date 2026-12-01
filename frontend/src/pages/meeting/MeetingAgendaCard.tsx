@@ -5,17 +5,47 @@ import NavIcon from '../../layouts/NavIcon';
 import { ErrorBox, Loading } from '../../components/Status';
 import { getTaskContext, type TaskContext } from '../task/api';
 import { ContextContentCard } from '../task/TaskContextPanels';
-import type { AgendaResponse } from './api';
+import { changeAgenda, getAgendaCandidates, type AgendaResponse, type MeetingDetailResponse, type TaskSummary } from './api';
 
 const RISK_TEXT = { NORMAL: '정상', WARNING: '주의', DANGER: '위험' } as const;
 
-export default function MeetingAgendaCard({ workspaceId, agenda, editable, onRemove }: {
+export default function MeetingAgendaCard({ workspaceId, meetingId, agenda, editable, busy = false, usedTaskIds, onRemove, onChange }: {
   workspaceId: string;
+  meetingId: number;
   agenda: AgendaResponse;
   editable: boolean;
+  busy?: boolean;
+  /** 이미 안건으로 들어간 팀 작업 (바꿀 후보에서 뺀다) */
+  usedTaskIds: Set<number | null>;
   onRemove: () => void;
+  onChange: (fn: () => Promise<MeetingDetailResponse>) => void;
 }) {
   const [open, setOpen] = useState(false);
+  // 안건 변경 (SD-10-04): 팀 작업 안건은 다른 팀 작업으로, 직접 입력 안건은 제목을 고친다.
+  const [changing, setChanging] = useState(false);
+  const [newTitle, setNewTitle] = useState(agenda.title ?? '');
+  const [candidates, setCandidates] = useState<TaskSummary[] | null>(null);
+  const [candidateError, setCandidateError] = useState<Error>();
+  const textAgenda = agenda.title !== null;
+
+  useEffect(() => {
+    if (!changing || textAgenda) return;
+    let active = true;
+    setCandidateError(undefined);
+    getAgendaCandidates(workspaceId)
+      .then((list) => { if (active) setCandidates(list); })
+      .catch((reason: unknown) => {
+        if (active) setCandidateError(reason instanceof Error ? reason : new Error('팀 작업을 불러오지 못했습니다.'));
+      });
+    return () => { active = false; };
+  }, [changing, textAgenda, workspaceId]);
+
+  const save = (body: { taskId: number } | { title: string }) => onChange(async () => {
+    const updated = await changeAgenda(workspaceId, meetingId, agenda.agendaId, body);
+    setChanging(false);
+    return updated;
+  });
+  const choices = candidates?.filter((t) => !usedTaskIds.has(t.taskId)) ?? [];
   const [context, setContext] = useState<TaskContext | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error>();
@@ -75,9 +105,51 @@ export default function MeetingAgendaCard({ workspaceId, agenda, editable, onRem
               </div>
             </>
           )}
-          {editable && <button type="button" className="analysis-ghost" onClick={onRemove}>빼기</button>}
+          {editable && (
+            <button type="button" className="analysis-ghost" disabled={busy}
+              onClick={() => { setNewTitle(agenda.title ?? ''); setChanging(!changing); }}>
+              {changing ? '닫기' : '변경'}
+            </button>
+          )}
+          {editable && <button type="button" className="analysis-ghost" disabled={busy} onClick={onRemove}>빼기</button>}
         </div>
       </div>
+      {editable && changing && (
+        <div className="border-t border-[var(--border-soft)] bg-[var(--surface-2)] px-3.5 py-3">
+          {textAgenda ? (
+            <form className="flex flex-wrap gap-2" onSubmit={(event) => {
+              event.preventDefault();
+              const title = newTitle.trim();
+              if (title && title !== agenda.title && !busy) save({ title });
+            }}>
+              <input aria-label="안건 제목" required maxLength={200} disabled={busy} value={newTitle}
+                onChange={(event) => setNewTitle(event.target.value)}
+                className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] outline-none focus:border-[var(--primary)]" />
+              <button type="submit" className="btn btn-primary btn-small"
+                disabled={busy || !newTitle.trim() || newTitle.trim() === agenda.title}>
+                {busy ? '저장 중…' : '제목 저장'}
+              </button>
+            </form>
+          ) : (
+            <>
+              <p className="m-0 mb-2 text-xs font-semibold">다른 팀 작업으로 바꾸기</p>
+              {candidateError && <ErrorBox error={candidateError} />}
+              {!candidates && !candidateError && <Loading />}
+              <div className="tags">
+                {choices.map((t) => (
+                  <button key={t.taskId} type="button" className="tag selectable" disabled={busy}
+                    onClick={() => save({ taskId: t.taskId })}>
+                    ↔ {t.title}
+                  </button>
+                ))}
+                {candidates && choices.length === 0 && (
+                  <span className="muted small">바꿀 수 있는 진행 중 팀 작업이 없습니다.</span>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      )}
       {agenda.task && (
         <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)} className="px-3.5 pb-3">
           <summary className="cursor-pointer py-2 text-xs font-semibold text-[var(--primary)]">자료·산출물 보기</summary>

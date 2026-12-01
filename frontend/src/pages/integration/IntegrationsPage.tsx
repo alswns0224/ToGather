@@ -16,6 +16,7 @@ import {
   type TargetItem,
 } from './api';
 import { useAsync } from '../../hooks/useAsync';
+import { useLoginUser } from '../../components/RequireAuth';
 import { getWorkspace } from '../workspace/api';
 import { Empty, ErrorBox, Loading } from '../../components/Status';
 import PageHeader from '../../components/PageHeader';
@@ -188,6 +189,13 @@ function ServiceCard({
       ? '아직 연결한 사람이 없어요'
       : `${names.length === 1 && names[0] === '나' ? '내가' : `${names.join(', ')}이`} 연결했어요`;
 
+  // 내가 연결한 계정. Google 서비스를 로그인 계정과 다른 계정으로 연결했으면 알려 준다. (잘못 고른 경우를 바로 알아채도록)
+  const me = useLoginUser();
+  const myAccount = mine ? mine.accountLabel ?? mine.externalAccountId : null;
+  const google = ['GOOGLE_DRIVE', 'GOOGLE_CALENDAR', 'GMAIL'].includes(item.provider);
+  const otherGoogleAccount = google && !!myAccount && myAccount.includes('@') && !!me.email
+    && myAccount.trim().toLowerCase() !== me.email.trim().toLowerCase();
+
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
 
@@ -215,6 +223,7 @@ function ServiceCard({
               <strong className="text-[19px]">{label.name}</strong>
             </div>
             <div className="truncate text-xs text-[var(--muted)]">{connectedBy}</div>
+            {myAccount && <div className="truncate text-xs text-[var(--muted)]" title={myAccount}>내 연결 계정: {myAccount}</div>}
           </div>
         </div>
         <span className={`badge ${badge.className}`}>{badge.text}</span>
@@ -229,7 +238,16 @@ function ServiceCard({
             : `이 ${label.target || '대상'}을(를) 볼 수 있는 계정으로 다시 연결하면 그대로 되살아나요.`}
         </div>
       )}
-      {syncError && <div className="alert alert-error small">동기화하지 못했습니다. {syncError}</div>}
+      {otherGoogleAccount && (
+        <div role="status" className="alert small bg-[var(--warning-soft)] text-[var(--warning)]">
+          <span>
+            로그인 계정(<strong>{me.email}</strong>)과 다른 계정(<strong>{myAccount}</strong>)으로 연결했어요.
+            {item.provider === 'GOOGLE_CALENDAR' && ' 회의 초대는 이 연결 계정으로 보내요.'}
+            {' '}맞는 계정이 아니면 연결을 해제하고 다시 연결해 주세요.
+          </span>
+        </div>
+      )}
+      {syncError && <div className="alert alert-error small"><span className="min-w-0 flex-1">동기화하지 못했습니다. {syncError}</span><button type="button" className="alert-close" aria-label="알림 닫기" onClick={() => setSyncError(null)}>✕</button></div>}
 
       <div className="flex flex-wrap gap-2">
         {!mine ? (

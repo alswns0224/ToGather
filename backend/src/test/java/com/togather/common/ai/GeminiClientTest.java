@@ -9,6 +9,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withBadRequest;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import com.togather.common.exception.BusinessException;
@@ -17,6 +18,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
@@ -37,7 +39,7 @@ class GeminiClientTest {
     void setUp() {
         RestClient.Builder builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
-        GeminiProperties properties = new GeminiProperties("test-key", BASE, "gen-model", "embed-model", 30, 2);
+        GeminiProperties properties = new GeminiProperties("test-key", BASE, "gen-model", "embed-model", 30, 2, null);
         JsonMapper mapper = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
         client = new GeminiClient(builder.build(), properties, mapper, 0);
     }
@@ -92,7 +94,7 @@ class GeminiClientTest {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer tight = MockRestServiceServer.bindTo(builder).build();
         GeminiClient shortBudget = new GeminiClient(builder.build(),
-                new GeminiProperties("test-key", BASE, "gen-model", "embed-model", 6, 2),
+                new GeminiProperties("test-key", BASE, "gen-model", "embed-model", 6, 2, null),
                 JsonMapper.builder().build(), 2000);
         tight.expect(times(1), requestTo(BASE + "/models/gen-model:generateContent")).andRespond(withServerError());
 
@@ -106,6 +108,54 @@ class GeminiClientTest {
 
         assertThatThrownBy(() -> client.generate("안녕")).isInstanceOf(BusinessException.class);
         server.verify();
+    }
+
+    @Test
+    void 기본_모델이_끝내_응답하지_않으면_예비_모델로_한_번_더_시도한다() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer mock = MockRestServiceServer.bindTo(builder).build();
+        GeminiClient withFallback = new GeminiClient(builder.build(),
+                new GeminiProperties("test-key", BASE, "gen-model", "embed-model", 30, 2, "lite-model"),
+                JsonMapper.builder().build(), 0);
+        mock.expect(times(3), requestTo(BASE + "/models/gen-model:generateContent"))
+                .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        mock.expect(requestTo(BASE + "/models/lite-model:generateContent"))
+                .andExpect(jsonPath("$.generationConfig.thinkingConfig.thinkingLevel").value("low"))
+                .andRespond(withSuccess(textResponse("예비 응답"), MediaType.APPLICATION_JSON));
+
+        assertThat(withFallback.generate("안녕")).isEqualTo("예비 응답");
+        mock.verify();
+    }
+
+    @Test
+    void 예비_모델이_생각_설정을_거부하면_그_설정을_빼고_보낸다() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer mock = MockRestServiceServer.bindTo(builder).build();
+        GeminiClient withFallback = new GeminiClient(builder.build(),
+                new GeminiProperties("test-key", BASE, "gen-model", "embed-model", 30, 0, "lite-model"),
+                JsonMapper.builder().build(), 0);
+        mock.expect(requestTo(BASE + "/models/gen-model:generateContent"))
+                .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        mock.expect(requestTo(BASE + "/models/lite-model:generateContent")).andRespond(withBadRequest());
+        mock.expect(requestTo(BASE + "/models/lite-model:generateContent"))
+                .andExpect(jsonPath("$.generationConfig.thinkingConfig").doesNotExist())
+                .andRespond(withSuccess(textResponse("예비 응답"), MediaType.APPLICATION_JSON));
+
+        assertThat(withFallback.generate("안녕")).isEqualTo("예비 응답");
+        mock.verify();
+    }
+
+    @Test
+    void 잘못된_요청이면_예비_모델로_넘어가지_않는다() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer mock = MockRestServiceServer.bindTo(builder).build();
+        GeminiClient withFallback = new GeminiClient(builder.build(),
+                new GeminiProperties("test-key", BASE, "gen-model", "embed-model", 30, 2, "lite-model"),
+                JsonMapper.builder().build(), 0);
+        mock.expect(times(1), requestTo(BASE + "/models/gen-model:generateContent")).andRespond(withBadRequest());
+
+        assertThatThrownBy(() -> withFallback.generate("안녕")).isInstanceOf(BusinessException.class);
+        mock.verify();
     }
 
     @Test
@@ -133,7 +183,7 @@ class GeminiClientTest {
     @Test
     void API_키가_없으면_호출하지_않고_실패한다() {
         GeminiClient noKey = new GeminiClient(RestClient.create(),
-                new GeminiProperties("", BASE, null, null, null, null), JsonMapper.builder().build(), 0);
+                new GeminiProperties("", BASE, null, null, null, null, null), JsonMapper.builder().build(), 0);
 
         assertThatThrownBy(() -> noKey.generate("안녕")).isInstanceOf(BusinessException.class);
     }

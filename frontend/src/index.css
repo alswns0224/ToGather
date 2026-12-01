@@ -608,6 +608,25 @@ textarea.input {
   color: var(--success);
 }
 
+/* 알림 닫기(✕) */
+.alert-close {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.6;
+  cursor: pointer;
+}
+.alert-close:hover {
+  opacity: 1;
+  background: color-mix(in oklab, currentColor 12%, transparent);
+}
+
 .empty {
   padding: 16px;
   text-align: center;

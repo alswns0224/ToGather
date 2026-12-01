@@ -58,6 +58,7 @@ public enum ErrorCode {
     SLACK_OWN_CONNECTION_REQUIRED(HttpStatus.FORBIDDEN, "메시지를 작성하려면 본인 Slack 계정을 먼저 연동해 주세요."),
     SLACK_CHANNEL_NOT_LINKED(HttpStatus.BAD_REQUEST, "연동 대상으로 선택한 채널이 아닙니다."),
     SLACK_SCOPE_REQUIRED(HttpStatus.FORBIDDEN, "Slack 읽기 권한이 부족합니다. 본인 Slack 계정을 다시 연결해 주세요."),
+    SLACK_FILE_TOO_LARGE(HttpStatus.BAD_REQUEST, "100MB 이하 파일만 Drive에 저장할 수 있어요."),
     SLACK_RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Slack 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요."),
     NOTION_ACCESS_DENIED(HttpStatus.FORBIDDEN, "Notion에서 이 문서에 접근할 수 없습니다. 연동 시 공유한 데이터베이스인지 확인해 주세요."),
     ANALYSIS_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "분석 항목을 찾을 수 없습니다."),

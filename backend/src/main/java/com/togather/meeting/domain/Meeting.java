@@ -109,4 +109,9 @@ public class Meeting extends BaseTimeEntity {
     public void markCalendarSyncFailed() {
         this.calendarSyncFailed = true;
     }
+
+    /** 취소한 회의의 Calendar 일정을 지웠다. (calendarRefId는 기록으로 남긴다) */
+    public void markCalendarEventDeleted() {
+        this.calendarSyncFailed = false;
+    }
 }
