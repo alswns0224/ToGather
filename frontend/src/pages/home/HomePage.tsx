@@ -14,6 +14,7 @@ import { getMeetings } from '../meeting/api';
 import { candidateWhen, getSuggestions } from '../assistant/api';
 import { getIntegrations, PROVIDER_LABELS, type ConnectionStatus } from '../integration/api';
 import { formatDate, formatDateTime, formatDue } from '../../utils/date';
+import { emojify } from '../../utils/slackEmoji';
 
 /** 실패해도 화면은 그린다 (해당 칸만 비움) */
 const safe = <T,>(p: Promise<T>) => p.catch(() => null);
@@ -266,10 +267,10 @@ export default function HomePage() {
                 {recent.map((r) => (
                   <Link key={r.key} to={r.to} className="home-recent">
                     <div className="flex items-start justify-between gap-2">
-                      <strong className="text-[15px] text-[var(--text)]">{r.title}</strong>
+                      <strong className="text-[15px] text-[var(--text)]">{emojify(r.title)}</strong>
                       <span className="badge badge-primary flex-shrink-0">{r.tag}</span>
                     </div>
-                    <div className="mt-1 text-sm text-[var(--muted)]">{r.sub}</div>
+                    <div className="mt-1 text-sm text-[var(--muted)]">{emojify(r.sub)}</div>
                   </Link>
                 ))}
               </div>

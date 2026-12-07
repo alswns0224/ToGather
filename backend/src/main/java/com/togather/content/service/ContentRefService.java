@@ -97,6 +97,41 @@ public class ContentRefService {
     }
 
     /**
+     * Notion 페이지의 부모 페이지를 기록한다. (originId → 부모 페이지 Notion ID, null이면 최상위)
+     * 저장된 적 없는 페이지는 건너뛴다. 바뀐 게 있으면 변경으로 센다. (문서 목록이 다시 불리도록)
+     */
+    @Transactional
+    public void updateNotionParents(Long workspaceId, Map<String, String> parents) {
+        if (parents.isEmpty()) {
+            return;
+        }
+        for (ContentRef ref : contentRefRepository.findAllByWorkspaceIdAndProviderAndOriginIdIn(workspaceId,
+                Provider.NOTION, parents.keySet())) {
+            if (ref.updateParentOrigin(parents.get(ref.getOriginId()))) {
+                changed();
+            }
+        }
+    }
+
+    /** 팀 콘텐츠(소유자 없음)의 원본 ID → 그 콘텐츠가 있는 워크스페이스 ID (여러 곳에 있으면 하나만) */
+    public Map<String, Long> teamWorkspacesByOrigin(Provider provider, Collection<String> originIds) {
+        if (originIds.isEmpty()) {
+            return Map.of();
+        }
+        return contentRefRepository.findAllByProviderAndOriginIdInAndOwnerUserIdIsNull(provider, originIds).stream()
+                .collect(Collectors.toMap(ContentRef::getOriginId, ContentRef::getWorkspaceId, (a, b) -> a));
+    }
+
+    /** content_ref ID → 워크스페이스 ID */
+    public Map<Long, Long> workspaceIds(Collection<Long> contentRefIds) {
+        if (contentRefIds.isEmpty()) {
+            return Map.of();
+        }
+        return contentRefRepository.findAllById(contentRefIds).stream()
+                .collect(Collectors.toMap(ContentRef::getContentRefId, ContentRef::getWorkspaceId));
+    }
+
+    /**
      * 콘텐츠 변경 횟수 증가.
      */
     private static void changed() {

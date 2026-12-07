@@ -80,6 +80,12 @@ public class ContentRef {
     private Long parentRefId;
 
     /**
+     * Notion: 이 페이지를 담고 있는 페이지의 Notion ID (최상위면 null).
+     * 문서 목록을 Notion처럼 계층으로 보여 줄 때 쓴다.
+     */
+    private String parentOriginId;
+
+    /**
      * 콘텐츠 본문 또는 메타데이터.
      */
     private String content;
@@ -201,6 +207,15 @@ public class ContentRef {
 
         this.title = title;
         this.content = content;
+    }
+
+    /** @return 값이 바뀌었는지 */
+    public boolean updateParentOrigin(String parentOriginId) {
+        if (java.util.Objects.equals(this.parentOriginId, parentOriginId)) {
+            return false;
+        }
+        this.parentOriginId = parentOriginId;
+        return true;
     }
 
     public void updateFileSize(Long fileSize) {

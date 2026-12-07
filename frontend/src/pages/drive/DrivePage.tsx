@@ -246,10 +246,6 @@ function DriveContent({ workspaceId }: { workspaceId: string }) {
   const [uploadFiles, setUploadFiles] = useState<File[]>([]);
   const uploadFile = uploadFiles[0] ?? null;
 
-  const [uploadRootFolderId, setUploadRootFolderId] =
-    useState<string | null>(null);
-  const [uploadFolderPath, setUploadFolderPath] =
-    useState<DriveFolderPathEntry[]>([]);
   const [uploadCandidates, setUploadCandidates] = useState<DriveUploadCandidate[] | null>(null);
 
   // ---------------------------------------------------
@@ -288,8 +284,6 @@ function DriveContent({ workspaceId }: { workspaceId: string }) {
     setUploadFiles([]);
     dragDepthRef.current = 0;
     setIsDraggingFile(false);
-    setUploadRootFolderId(null);
-    setUploadFolderPath([]);
     setPreviewFile(null);
 
     if (fileInputRef.current) {
@@ -540,13 +534,6 @@ function DriveContent({ workspaceId }: { workspaceId: string }) {
     setFolderPath([...ancestors.slice(rootIndex + 1), { id: activeFolderId, name: folderNames[activeFolderId] ?? '(이름 없음)' }, ...folderPath]);
   }, [activeFolderId, folderHierarchy, folderIds, folderNames, folderPath]);
 
-  const chosenFolderId =
-    uploadFolderPath.length > 0 ? uploadFolderPath[uploadFolderPath.length - 1].id
-    : uploadRootFolderId && folderIds.includes(uploadRootFolderId) ? uploadRootFolderId
-    : (folderIds[0] ?? '');
-
-  const canSelectUpload = !loading && !isBusy && Boolean(chosenFolderId);
-  useEffect(() => { setUploadCandidates(null); }, [chosenFolderId]);
 
   // ===================================================
   // 9. 파일 검색 및 선택
@@ -559,6 +546,14 @@ function DriveContent({ workspaceId }: { workspaceId: string }) {
   const currentBrowseFolderId = folderPath.length > 0
     ? folderPath[folderPath.length - 1].id
     : activeFolderId;
+
+  // 업로드는 파일 목록에서 보고 있는 폴더에 바로 한다. "전체 파일"을 보고 있으면 첫 번째 연동 폴더에 올린다.
+  const chosenFolderId = currentBrowseFolderId ?? browseRootFolders[0]?.id ?? folderIds[0] ?? '';
+  const chosenFolderName = folderPath.length > 0 ? folderPath[folderPath.length - 1].name
+    : folderNames[chosenFolderId] ?? browseRootFolders.find(folder => folder.id === chosenFolderId)?.name ?? '연동 폴더';
+
+  const canSelectUpload = !loading && !isBusy && Boolean(chosenFolderId);
+  useEffect(() => { setUploadCandidates(null); }, [chosenFolderId]);
 
   useEffect(() => {
     if (!workspaceId || !activeFolderId) {
@@ -599,7 +594,11 @@ function DriveContent({ workspaceId }: { workspaceId: string }) {
   }, [workspaceId, activeFolderId, currentBrowseFolderId, files, folderPath.length, folderIdsKey]);
 
   function navigateToSubfolder(subfolder: DriveSubfolder) {
-    setFolderPath(prev => [...prev, { id: subfolder.id, name: subfolder.name ?? subfolder.id }]);
+    // 새 폴더를 불러오는 동안에는 이전 폴더의 하위 폴더가 화면에 남아 있다. 그걸 또 누르면
+    // 경로 뒤에 같은 폴더가 계속 붙으므로(A/B/B/B…) 불러오는 중에는 이동하지 않는다.
+    if (subfoldersLoading) return;
+    setFolderPath(prev => (prev.at(-1)?.id === subfolder.id ? prev
+      : [...prev, { id: subfolder.id, name: subfolder.name ?? subfolder.id }]));
     setSelectedId(null);
     setQuery('');
   }
@@ -797,7 +796,10 @@ function DriveContent({ workspaceId }: { workspaceId: string }) {
     event.target.value = '';
   }
 
-  /** 고른 파일을 검사해 올릴 목록으로 둔다. 올릴 수 없는 파일은 빼고 이유를 알려 준다. */
+  /**
+   * 고른 파일을 검사해 올릴 목록에 더한다. (이미 고른 파일 뒤에 붙이고, 같은 파일은 한 번만 둔다)
+   * 올릴 수 없는 파일은 빼고 이유를 알려 준다.
+   */
   function selectUploadFiles(files: File[]) {
     if (!canSelectUpload || workingRef.current) return;
 
@@ -815,7 +817,11 @@ function DriveContent({ workspaceId }: { workspaceId: string }) {
       return reason === null;
     });
 
-    setUploadFiles(valid);
+    const key = (file: File) => `${file.name}/${file.size}/${file.lastModified}`;
+    setUploadFiles(current => {
+      const seen = new Set(current.map(key));
+      return [...current, ...valid.filter(file => !seen.has(key(file)) && seen.add(key(file)))];
+    });
     if (problems.length > 0) {
       setError(`올릴 수 없는 파일은 뺐어요. ${problems.join(', ')}`);
     }
@@ -1320,20 +1326,41 @@ function DriveContent({ workspaceId }: { workspaceId: string }) {
         role="region"
         aria-label="Google Drive 파일 업로드 영역"
         aria-busy={working === 'upload' || working === 'check-upload'}
-        className={`drive-drop${isDraggingFile && canSelectUpload ? ' dragging' : ''}`}
+        className={`drive-drop${isDraggingFile && canSelectUpload ? ' dragging' : ''}${uploadFile ? ' has-files' : ''}`}
       >
         <div className="flex min-w-0 items-center gap-3">
           <span className="drive-drop-icon">☁️</span>
           <div className="min-w-0">
             {uploadFile ? (
               <>
-                <div className="truncate text-[15px] font-bold" title={uploadFiles.map(file => file.name).join('\n')}>
-                  📄 {uploadFile.name}{uploadFiles.length > 1 && ` 외 ${uploadFiles.length - 1}개`}
-                </div>
-                <div className="text-[13px] text-[var(--muted)]">
-                  {uploadFiles.length > 1 && `${uploadFiles.length}개 · `}
-                  {formatDriveFileSize(uploadFiles.reduce((sum, file) => sum + file.size, 0))}
-                </div>
+                {/* 고른 파일을 모두 이름으로 보여 주고, 하나씩 뺄 수 있게 한다. */}
+                <ul className="m-0 flex max-h-40 list-none flex-col gap-1 overflow-y-auto p-0">
+                  {uploadFiles.map((file, index) => (
+                    <li key={`${file.name}-${file.size}-${file.lastModified}-${index}`} className="flex min-w-0 items-center gap-2">
+                      <span className="truncate text-[15px] font-bold" title={file.name}>📄 {file.name}</span>
+                      <span className="flex-none text-[13px] text-[var(--muted)]">{formatDriveFileSize(file.size)}</span>
+                      {uploadFiles.length > 1 && (
+                        <button
+                          type="button"
+                          className="inline-flex h-5 w-5 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--danger)] disabled:cursor-default disabled:opacity-40"
+                          aria-label={`${file.name} 빼기`}
+                          title="이 파일 빼기"
+                          disabled={isBusy}
+                          onClick={() => { setUploadFiles(files => files.filter((_, i) => i !== index)); setUploadCandidates(null); }}
+                        >
+                          <svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true">
+                            <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                          </svg>
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {uploadFiles.length > 1 && (
+                  <div className="mt-1 text-[13px] text-[var(--muted)]">
+                    {uploadFiles.length}개 · {formatDriveFileSize(uploadFiles.reduce((sum, file) => sum + file.size, 0))}
+                  </div>
+                )}
               </>
             ) : (
               <>
@@ -1342,7 +1369,7 @@ function DriveContent({ workspaceId }: { workspaceId: string }) {
                 </div>
                 <div className="text-[13px] text-[var(--muted)]">
                   {folderIds.length > 0
-                    ? '파일당 최대 100MB'
+                    ? `'${chosenFolderName}'에 올려요 · 파일당 최대 100MB`
                     : loading
                       ? '연동된 폴더를 확인하고 있습니다...'
                       : '업로드할 폴더가 없어요. 연동 관리에서 Drive 폴더를 선택해 주세요.'}
@@ -1364,32 +1391,30 @@ function DriveContent({ workspaceId }: { workspaceId: string }) {
 
         {folderIds.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
-            <DriveFolderPicker
-              workspaceId={workspaceId}
-              folders={browseRootFolders}
-              connectedCount={folderIds.length}
-              activeFolderId={uploadRootFolderId ?? (folderIds[0] || null)}
-              path={uploadFolderPath}
-              disabled={isBusy || folderHierarchyLoading}
-              showAll={false}
-              label="업로드할 폴더"
-              onChange={(rootId, path) => {
-                setUploadRootFolderId(rootId);
-                setUploadFolderPath(path);
-              }}
-            />
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={loading || isBusy}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              파일 선택
-            </button>
+            {uploadFile && (
+              <button
+                type="button"
+                className="btn"
+                disabled={isBusy}
+                onClick={() => { setUploadFiles([]); setUploadCandidates(null); setError(null); }}
+              >
+                취소
+              </button>
+            )}
             <button
               type="button"
               className="btn"
+              disabled={!canSelectUpload}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {uploadFile ? '파일 추가' : '파일 선택'}
+            </button>
+            {/* 고른 파일을 지금 보고 있는 폴더에 올린다. */}
+            <button
+              type="button"
+              className="btn btn-primary"
               disabled={loading || isBusy || !uploadFile || !chosenFolderId}
+              title={`'${chosenFolderName}'에 올려요`}
               onClick={() => void handleUpload()}
             >
               {working === 'upload' ? '업로드 중...' : working === 'check-upload' ? '파일 확인 중...'
@@ -1489,7 +1514,7 @@ function DriveContent({ workspaceId }: { workspaceId: string }) {
               <DriveFolderPicker workspaceId={workspaceId}
                 folders={browseRootFolders} connectedCount={folderIds.length}
                 activeFolderId={activeFolderId} path={folderPath} disabled={loading || isBusy || folderHierarchyLoading || folderHierarchyError != null}
-                onChange={selectBrowseFolder} />
+                onChange={selectBrowseFolder} showSubfolders={false} />
               {folderHierarchyLoading && <span className="mt-2 block text-xs text-[var(--muted)]" role="status">폴더 구조 불러오는 중…</span>}
               {folderHierarchyError && <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[var(--danger)]" role="status">
                 <span>폴더 구조를 불러오지 못했어요.</span>
@@ -1615,7 +1640,7 @@ function DriveContent({ workspaceId }: { workspaceId: string }) {
                 <button
                   type="button"
                   onClick={() => navigateToSubfolder(folder)}
-                  disabled={isBusy}
+                  disabled={isBusy || subfoldersLoading}
                   className="drive-row-main"
                   aria-label={`${folder.name || '폴더'} 열기`}
                 >

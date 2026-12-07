@@ -55,6 +55,9 @@ public interface ContentRefRepository
                                                                         String titlePrefix);
 
     /** 한 사람의 개인 콘텐츠(예: Gmail)를 모든 워크스페이스에서 원본 ID로 찾는다. 같은 메일이 워크스페이스마다 따로 저장된다. */
+    List<ContentRef> findAllByWorkspaceIdAndProviderAndOriginIdIn(Long workspaceId, Provider provider,
+                                                                  Collection<String> originIds);
+
     List<ContentRef> findAllByProviderAndOwnerUserIdAndOriginIdIn(Provider provider, Long ownerUserId,
                                                                   Collection<String> originIds);
 

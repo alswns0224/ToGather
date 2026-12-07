@@ -1,5 +1,5 @@
 // UI-08 논의 정리 · 실행 연계 (담당: B)
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getRun, markSeen, resumeOrStart, retryAnalysis, useAnalysisRun } from './analysisRunStore';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
@@ -161,6 +161,13 @@ function AnalysisDetail({ workspaceId, analysisId }: { workspaceId: string; anal
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [analyzing]);
+
+  // 열어 둔 분석이 끝나면 왼쪽 분석 내역도 바로 새 상태(항목 수·검토 대기)로 다시 불러온다.
+  const wasAnalyzing = useRef(false);
+  useEffect(() => {
+    if (wasAnalyzing.current && !analyzing && data) setHistoryTick((t) => t + 1);
+    wasAnalyzing.current = analyzing;
+  }, [analyzing, data]);
 
   const confirm = async () => {
     if (!data) return;

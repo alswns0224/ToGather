@@ -90,12 +90,26 @@ public class SuggestionController {
                                                               @PathVariable Long suggestionId,
                                                               @RequestBody(required = false) TeamScheduleApproveRequest request) {
         workspaceAccessChecker.checkMember(workspaceId, userId);
-        return ApiResponse.ok(Map.of("contentRefId", suggestionService.approveTeamSchedule(workspaceId, userId,
-                suggestionId, request == null ? null : request.participantIds(), request == null ? null : request.endAt())));
+        List<Long> participants = request == null ? null : request.participantIds();
+        LocalDateTime endAt = request == null ? null : request.endAt();
+        if (request != null && Boolean.TRUE.equals(request.asMeeting())) {
+            // 회의로 등록: ToGather 회의를 만들고 그 시각으로 바로 확정한다. 결과에 회의 ID도 준다.
+            var approval = suggestionService.approveTeamMeeting(workspaceId, userId, suggestionId, participants, endAt);
+            Map<String, Long> body = new java.util.HashMap<>();
+            body.put("meetingId", approval.meetingId());
+            body.put("contentRefId", approval.calendarRefId());
+            return ApiResponse.ok(body);
+        }
+        return ApiResponse.ok(Map.of("contentRefId",
+                suggestionService.approveTeamSchedule(workspaceId, userId, suggestionId, participants, endAt)));
     }
 
-    /** 팀 일정으로 승인할 때 참여자 (선택) */
-    public record TeamScheduleApproveRequest(List<Long> participantIds, LocalDateTime endAt) {
+    /**
+     * 팀 일정으로 승인할 때 (모두 선택)
+     *
+     * @param asMeeting true면 ToGather 회의로 만들고 그 시각으로 바로 확정한다 (Meet 링크 · 회의 목록에 표시)
+     */
+    public record TeamScheduleApproveRequest(List<Long> participantIds, LocalDateTime endAt, Boolean asMeeting) {
     }
 
     /** 할 일 승인 → 개인 할 일 등록 */

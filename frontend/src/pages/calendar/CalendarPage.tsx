@@ -224,7 +224,7 @@ export default function CalendarPage() {
                         setSelectedDay(startOfDay(day));
                         setSelectedId(e.contentRefId);
                       }}
-                      title={e.title ?? ''}
+                      title={e.otherWorkspaceName ? `${e.title ?? ''} · '${e.otherWorkspaceName}' 팀 일정` : (e.title ?? '')}
                     >
                       ● {!e.allDay && `${formatTime(e.startAt)} `}
                       {e.title ?? '(제목 없음)'}
@@ -325,22 +325,37 @@ function EventPanel({
     <div className="flex flex-col gap-3 border-t border-[var(--border-soft)] pt-4">
       <div className="flex items-center justify-between">
         <span className="text-[13px] font-semibold text-[var(--muted)]">선택한 일정</span>
-        <div className="flex gap-1.5">
-          <button type="button" className="btn btn-small" onClick={onEdit}>
-            수정
-          </button>
-          <button type="button" className="btn btn-small btn-danger" onClick={remove}>
-            삭제
-          </button>
-        </div>
+        {/* 다른 워크스페이스의 팀 일정은 그 워크스페이스에서만 고치거나 지울 수 있다. */}
+        {!event.otherWorkspaceName && (
+          <div className="flex gap-1.5">
+            <button type="button" className="btn btn-small" onClick={onEdit}>
+              수정
+            </button>
+            <button type="button" className="btn btn-small btn-danger" onClick={remove}>
+              삭제
+            </button>
+          </div>
+        )}
       </div>
       <strong className="text-xl font-extrabold">{event.title ?? '(제목 없음)'}</strong>
       <div className="flex flex-wrap gap-1.5">
-        <span className={`badge ${event.personal ? 'badge-info' : 'badge-primary'}`}>
-          {event.personal ? '개인 일정' : event.meetingId ? '팀 회의' : '팀 일정'}
-        </span>
+        {event.otherWorkspaceName ? (
+          <span className="badge badge-cal-team">다른 워크스페이스 팀 일정</span>
+        ) : (
+          <span className={`badge ${event.personal ? 'badge-cal-personal' : 'badge-cal-team'}`}>
+            {event.personal ? '개인 일정' : event.meetingId ? '팀 회의' : '팀 일정'}
+          </span>
+        )}
         {event.meetingId && <span className="badge badge-success">✓ 확정</span>}
       </div>
+      {event.otherWorkspaceName && (
+        <div className="alert small">
+          <span className="min-w-0 flex-1">
+            '{event.otherWorkspaceName}' 워크스페이스에 등록된 팀 일정이에요. 내 Google Calendar에 함께 들어와 있어 여기에
+            보여요. 수정·삭제는 그 워크스페이스에서 해 주세요.
+          </span>
+        </div>
+      )}
       <div className="flex flex-col gap-1.5 text-sm">
         <span>📅 {formatDate(event.startAt)}</span>
         <span>🕓 {timeRange(event)}</span>

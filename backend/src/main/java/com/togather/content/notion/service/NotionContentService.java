@@ -95,7 +95,8 @@ public class NotionContentService {
         return refs.stream()
                 .map(ref -> new NotionPageResponse(ref.getContentRefId(), ref.getOriginId(), ref.getChannelId(),
                         ref.getTitle(), ref.getLastModifiedAt(), ref.getDeepLink(),
-                        fromAnalysis.contains(ref.getContentRefId()), ref.isOriginDeleted(), ref.isSyncFailed()))
+                        fromAnalysis.contains(ref.getContentRefId()), ref.isOriginDeleted(), ref.isSyncFailed(),
+                        ref.getParentOriginId()))
                 .toList();
     }
 
@@ -145,6 +146,26 @@ public class NotionContentService {
                 ? notionApiClient.createChildPage(token, NotionOAuthClient.pageId(resolved), title, body)
                 : notionApiClient.createPage(token, database(token, resolved), title, body);
         return saveOrFail(workspaceId, token, page, body, resolved);
+    }
+
+    /**
+     * 목록에 있는 문서 아래에 하위 페이지로 만든다.
+     * 페이지를 연동 대상으로 고른 경우만 된다. (데이터베이스 대상은 행만 가져오므로 행 아래 페이지는 동기화되지 않는다)
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public ContentRefDTO createChildContent(Long workspaceId, Long userId, Long parentContentRefId, String title,
+                                            String body) {
+        ContentRef parent = getPageRef(workspaceId, parentContentRefId);
+        contentAccess.requireContent(workspaceId, userId, parent);
+        if (parent.isOriginDeleted()) {
+            throw new BusinessException(ErrorCode.RESOURCE_NOT_FOUND);
+        }
+        if (!NotionOAuthClient.isPageTarget(parent.getChannelId())) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+        String token = token(workspaceId, parent.getChannelId(), userId);
+        NotionPage page = notionApiClient.createChildPage(token, parent.getOriginId(), title, body);
+        return saveOrFail(workspaceId, token, page, body, parent.getChannelId());
     }
 
     /** 확정된 분석 결과로 문서를 만든다 (B-08, 명세서 createContent(NotionPageRequest)) [결정 4] */

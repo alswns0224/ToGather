@@ -11,7 +11,9 @@ import {
   syncNotion,
   type NotionDatabaseResponse,
   type NotionPageDetailResponse,
+  type NotionPageResponse,
 } from './api';
+import { canHaveChildren, flattenTree, normalizeId } from './tree';
 import { getTasksByContent } from '../task/api';
 import { useAsync } from '../../hooks/useAsync';
 import { useWorkspaceEvents } from '../../hooks/useWorkspaceEvents';
@@ -41,10 +43,30 @@ export default function NotionPage() {
   const [query, setQuery] = useState('');
   const [onlyDecisions, setOnlyDecisions] = useState(false);
 
+  const [collapsed, setCollapsed] = useState<Set<number>>(new Set());
+  /** 새 문서를 만들 위치. "target:{연동 대상 ID}" 또는 "ref:{문서 ID}"(그 문서 아래) */
+  const [createAt, setCreateAt] = useState('');
+
   const q = query.trim().toLowerCase();
+  const filtering = !!q || onlyDecisions;
   const list = (pages.data ?? []).filter(
     (p) => (!q || (p.title ?? '').toLowerCase().includes(q)) && (!onlyDecisions || p.fromAnalysis),
   );
+  // 검색·결정사항만 볼 때는 맞는 문서만 평평하게, 아니면 Notion처럼 계층으로 보여 준다.
+  const rows = filtering ? list.map((page) => ({ page, depth: 0, hasChildren: false })) : flattenTree(list, collapsed);
+  const toggleCollapsed = (id: number) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const locations = createLocations(databases.data ?? [], pages.data ?? []);
+  const defaultLocation = locations[0]?.value ?? '';
+  const startCreating = (at: string) => {
+    setCreateAt(at);
+    setCreating(true);
+  };
   const paramId = params.get('page') ? Number(params.get('page')) : null;
   // 시안처럼 항상 문서 하나를 보여준다. 고른 게 없으면 첫 문서.
   const selectedId = paramId ?? list[0]?.contentRefId ?? null;
@@ -149,29 +171,59 @@ export default function NotionPage() {
             <div className="text-[13px] text-[var(--muted)]">{q || onlyDecisions ? '맞는 문서가 없습니다.' : '문서가 없습니다.'}</div>
           )}
           <div className="flex flex-col gap-1">
-            {list.map((p) => (
-              <button
-                key={p.contentRefId}
-                type="button"
-                className={`notion-item${p.contentRefId === selectedId && !creating ? ' active' : ''}`}
-                onClick={() => {
-                  setCreating(false);
-                  select(p.contentRefId);
-                }}
-              >
-                <strong className="text-[15px]">{p.title || '(제목 없음)'}</strong>
-                <span className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
-                  {p.fromAnalysis && <span className="badge badge-primary !text-[11px]">결정사항</span>}
-                  {p.syncFailed && <span className="badge badge-warning !text-[11px]">동기화 실패</span>}
-                  {p.lastModifiedAt && formatDateTime(p.lastModifiedAt)}
-                </span>
-              </button>
+            {rows.map(({ page: p, depth, hasChildren }) => (
+              <div key={p.contentRefId} className="notion-tree-row" style={{ paddingLeft: depth * 16 }}>
+                {!filtering && (
+                  hasChildren ? (
+                    <button
+                      type="button"
+                      className="notion-tree-toggle"
+                      aria-label={collapsed.has(p.contentRefId) ? '하위 문서 펼치기' : '하위 문서 접기'}
+                      aria-expanded={!collapsed.has(p.contentRefId)}
+                      onClick={() => toggleCollapsed(p.contentRefId)}
+                    >
+                      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                        <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="2"
+                          strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                  ) : (
+                    <span className="w-[26px] flex-none" />
+                  )
+                )}
+                <button
+                  type="button"
+                  className={`notion-item${p.contentRefId === selectedId && !creating ? ' active' : ''}`}
+                  onClick={() => {
+                    setCreating(false);
+                    select(p.contentRefId);
+                  }}
+                >
+                  <strong className="text-[15px]">{p.title || '(제목 없음)'}</strong>
+                  <span className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
+                    {p.fromAnalysis && <span className="badge badge-primary !text-[11px]">결정사항</span>}
+                    {p.syncFailed && <span className="badge badge-warning !text-[11px]">동기화 실패</span>}
+                    {p.lastModifiedAt && formatDateTime(p.lastModifiedAt)}
+                  </span>
+                </button>
+                {canHaveChildren(p) && (
+                  <button
+                    type="button"
+                    className="notion-tree-add"
+                    title="이 문서 아래에 새 문서"
+                    aria-label={`${p.title || '(제목 없음)'} 아래에 새 문서`}
+                    onClick={() => startCreating(`ref:${p.contentRefId}`)}
+                  >
+                    +
+                  </button>
+                )}
+              </div>
             ))}
           </div>
           <button
             type="button"
             className="btn btn-primary !h-11 w-full"
-            onClick={() => setCreating(true)}
+            onClick={() => startCreating(defaultLocation)}
             disabled={!!noDatabase}
             title={noDatabase ? '문서를 만들 Notion 페이지나 데이터베이스를 연동 관리에서 선택해 주세요.' : undefined}
           >
@@ -182,11 +234,18 @@ export default function NotionPage() {
         {/* 가운데: 문서 · 새 문서 */}
         {creating && databases.data ? (
           <PageEditor
+            key={`create-${createAt}`}
             title="새 문서"
-            databases={databases.data}
+            locations={locations}
+            initialLocation={createAt || defaultLocation}
             onCancel={() => setCreating(false)}
-            onSubmit={async (form) => {
-              const created = await createPage(workspaceId, form);
+            onSubmit={async ({ location, ...form }) => {
+              const created = await createPage(workspaceId, {
+                ...form,
+                ...(location?.startsWith('ref:')
+                  ? { parentContentRefId: Number(location.slice(4)) }
+                  : { databaseId: location?.startsWith('target:') ? location.slice(7) : undefined }),
+              });
               setCreating(false);
               pages.reload();
               select(created.contentRefId);
@@ -200,6 +259,11 @@ export default function NotionPage() {
             id={selectedId}
             onClose={() => select(null)}
             onChanged={pages.reload}
+            pages={pages.data ?? []}
+            onOpenPage={(id) => {
+              setCreating(false);
+              select(id);
+            }}
           />
         ) : (
           <div className="card text-[13px] text-[var(--muted)]">왼쪽에서 문서를 고르면 여기에 내용이 보여요.</div>
@@ -254,11 +318,16 @@ function PageDetail({
   id,
   onClose,
   onChanged,
+  pages,
+  onOpenPage,
 }: {
   workspaceId: string;
   id: number;
   onClose: () => void;
   onChanged: () => void;
+  /** 본문의 하위 페이지 블록을 눌러 그 문서로 이동할 때 찾는 목록 */
+  pages: NotionPageResponse[];
+  onOpenPage: (contentRefId: number) => void;
 }) {
   const page = useAsync(() => getPage(workspaceId, id), [workspaceId, id]);
   // 표·이미지까지 보여주기 위한 블록. 못 가져오면 저장된 글 본문을 보여준다.
@@ -367,7 +436,7 @@ function PageDetail({
             <div className="alert alert-error small">Notion에서 삭제된 문서입니다. 보관된 사본을 보여줍니다.</div>
           )}
           {blocks.data && !page.data.isOriginDeleted ? (
-            <BlockView blocks={blocks.data.blocks} />
+            <BlockView blocks={blocks.data.blocks} pages={pages} onOpenPage={onOpenPage} />
           ) : (
             <div className="notion-body">{page.data.body ? <NotionText text={page.data.body} /> : <span className="muted">(본문 없음)</span>}</div>
           )}
@@ -378,23 +447,51 @@ function PageDetail({
   );
 }
 
+/** 만들 위치 목록에서 하위 문서를 들여 쓰는 공백 (일반 공백은 select에서 사라진다) */
+const INDENT = '\u00a0'.repeat(3);
+
+interface CreateLocation {
+  value: string;
+  label: string;
+}
+
+/**
+ * 새 문서를 만들 수 있는 곳: 연동한 데이터베이스, 그리고 페이지 연동 아래 문서들(Notion처럼 계층으로, 그 문서 아래에 만든다).
+ * 연동한 페이지가 목록에 있으면 그 문서로 고르게 하고, 목록에 아직 없을 때만 연동 대상으로 둔다.
+ */
+function createLocations(databases: NotionDatabaseResponse[], pages: NotionPageResponse[]): CreateLocation[] {
+  const listed = new Set(pages.map((p) => normalizeId(p.pageId)));
+  const targets = databases
+    .filter((d) => !(d.databaseId.startsWith('page:') && listed.has(normalizeId(d.databaseId.slice(5)))))
+    .map((d) => ({ value: `target:${d.databaseId}`, label: d.name }));
+  const nested = flattenTree(pages)
+    .filter((row) => canHaveChildren(row.page))
+    .map((row) => ({
+      value: `ref:${row.page.contentRefId}`,
+      label: `${INDENT.repeat(row.depth)}📄 ${row.page.title || '(제목 없음)'} 아래`,
+    }));
+  return [...targets, ...nested];
+}
+
 function PageEditor({
   title,
   initial,
-  databases,
+  locations,
+  initialLocation,
   onSubmit,
   onCancel,
 }: {
   title: string;
   initial?: NotionPageDetailResponse;
-  databases?: NotionDatabaseResponse[];
-  onSubmit: (form: { title: string; body: string; databaseId?: string }) => Promise<void>;
+  locations?: CreateLocation[];
+  initialLocation?: string;
+  onSubmit: (form: { title: string; body: string; location?: string }) => Promise<void>;
   onCancel: () => void;
 }) {
   const [form, setForm] = useState({
     title: initial?.title ?? '',
     body: initial?.body ?? '',
-    databaseId: databases?.[0]?.databaseId ?? '',
+    location: initialLocation ?? locations?.[0]?.value ?? '',
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -406,7 +503,7 @@ function PageEditor({
     setSaving(true);
     setError(null);
     try {
-      await onSubmit({ title: form.title.trim(), body: form.body, databaseId: form.databaseId || undefined });
+      await onSubmit({ title: form.title.trim(), body: form.body, location: form.location || undefined });
     } catch (err) {
       setError((err as Error).message); // 입력 내용은 유지
     } finally {
@@ -417,17 +514,17 @@ function PageEditor({
   return (
     <form className="form card" onSubmit={submit} onKeyDown={undo.onKeyDown}>
       <strong className="text-[17px]">{title}</strong>
-      {databases && databases.length > 1 && (
+      {locations && locations.length > 1 && (
         <label>
           만들 위치
           <select
             className="input"
-            value={form.databaseId}
-            onChange={(e) => { undo.record(); setForm({ ...form, databaseId: e.target.value }); }}
+            value={form.location}
+            onChange={(e) => { undo.record(); setForm({ ...form, location: e.target.value }); }}
           >
-            {databases.map((d) => (
-              <option key={d.databaseId} value={d.databaseId}>
-                {d.name}
+            {locations.map((l) => (
+              <option key={l.value} value={l.value}>
+                {l.label}
               </option>
             ))}
           </select>
@@ -451,7 +548,7 @@ function PageEditor({
           value={form.body}
           onChange={(e) => { undo.record('body'); setForm({ ...form, body: e.target.value }); }}
         />
-        <span className="small muted"># 제목, - 목록, 1. 번호, [ ] 할 일, &gt; 인용 형식을 Notion 블록으로 바꿉니다. Ctrl+Z로 방금 고친 것을 되돌려요.</span>
+        <span className="small muted"># 제목, - 목록, 1. 번호, [ ] 할 일, &gt; 인용 형식을 Notion 블록으로 바꿉니다.</span>
       </label>
       {error && <div className="alert alert-error">저장하지 못했습니다. {error}</div>}
       <div className="row">

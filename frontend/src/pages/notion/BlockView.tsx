@@ -1,6 +1,7 @@
 // UI-05 문서 보기 (블록 단위) — 글은 그대로, 표는 표로, 이미지는 이미지로 보여준다.
-import type { NotionBlock } from './api';
+import type { NotionBlock, NotionPageResponse } from './api';
 import NotionText from './NotionText';
+import { normalizeId } from './tree';
 
 type Group = { key: string; kind: 'TEXT'; lines: string[] } | { key: string; kind: 'BLOCK'; block: NotionBlock };
 
@@ -19,8 +20,18 @@ function group(blocks: NotionBlock[]): Group[] {
   return groups;
 }
 
-export default function BlockView({ blocks }: { blocks: NotionBlock[] }) {
+export default function BlockView({
+  blocks,
+  pages = [],
+  onOpenPage,
+}: {
+  blocks: NotionBlock[];
+  /** 하위 페이지 블록(블록 ID = 페이지 ID)을 눌러 그 문서로 이동할 때 찾는 목록 */
+  pages?: NotionPageResponse[];
+  onOpenPage?: (contentRefId: number) => void;
+}) {
   if (blocks.length === 0) return <div className="notion-body muted">(본문 없음)</div>;
+  const byPageId = new Map(pages.map((p) => [normalizeId(p.pageId), p]));
   return (
     <div className="notion-body flex flex-col gap-3">
       {group(blocks).map((g) => {
@@ -68,7 +79,17 @@ export default function BlockView({ blocks }: { blocks: NotionBlock[] }) {
             </figure>
           );
         }
-        // 코드·토글·하위 페이지 등: 내용만 보여준다. (수정은 Notion에서)
+        // 하위 페이지: 목록에 있는 문서면 눌러서 그 문서로 이동한다.
+        const child = byPageId.get(normalizeId(b.id));
+        if (child && onOpenPage) {
+          return (
+            <button key={g.key} type="button" className="notion-fixed-block notion-child-link"
+              onClick={() => onOpenPage(child.contentRefId)}>
+              📄 {child.title || '(제목 없음)'}
+            </button>
+          );
+        }
+        // 코드·토글 등: 내용만 보여준다. (수정은 Notion에서)
         return (
           <div key={g.key} className="notion-fixed-block pre">
             {b.label}

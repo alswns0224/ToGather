@@ -2,6 +2,7 @@ package com.togather.content.calendar.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -54,6 +55,8 @@ class CalendarEventsMergeTest {
     @Mock UserService userService;
     @Mock MeetingRepository meetingRepository;
     @Mock WorkspaceEventService workspaceEventService;
+    @Mock CalendarCopyService copyService;
+    @Mock com.togather.workspace.repository.WorkspaceRepository workspaceRepository;
     @InjectMocks CalendarContentService service;
 
     private final AtomicLong refIds = new AtomicLong(100);
@@ -126,6 +129,55 @@ class CalendarEventsMergeTest {
         assertThat(events).extracting(CalendarEventResponse::title, CalendarEventResponse::personal)
                 .containsExactly(org.assertj.core.groups.Tuple.tuple("다른 팀 리허설", true),
                         org.assertj.core.groups.Tuple.tuple("우리 팀 회의", false));
+    }
+
+    @Test
+    void 다른_워크스페이스의_팀_일정이_내_캘린더에_있으면_그_워크스페이스_이름을_알려_준다() {
+        teamCalendar();
+        when(integrationService.findAccessToken(WS, USER, Provider.GOOGLE_CALENDAR)).thenReturn(Optional.of("my-token"));
+        when(calendarClient.listEventsWithDeleted("team-token", TEAM_CAL, FROM, TO))
+                .thenReturn(new EventList(List.of(teamEvent("t1", "우리 팀 회의", 5)), List.of()));
+        // tagged: 그 팀장 캘린더의 원본, invited: 초대받은 같은 ID, copy: ToGather가 넣은 사본, p1: 진짜 개인 일정
+        when(calendarClient.listEventsWithDeleted("my-token", "primary", FROM, TO)).thenReturn(new EventList(List.of(
+                tagged("tagged", "다른 팀 리허설", 2, "99"), event("invited", "다른 팀 회의", 3),
+                event("copy", "다른 팀 점검", 4), event("p1", "치과", 6)), List.of()));
+        when(contentRefService.teamWorkspacesByOrigin(eq(Provider.GOOGLE_CALENDAR), anyCollection()))
+                .thenReturn(java.util.Map.of("invited", 99L));
+        when(copyService.copySources(eq(USER), anyCollection())).thenReturn(java.util.Map.of("copy", 500L));
+        when(contentRefService.workspaceIds(anyCollection())).thenReturn(java.util.Map.of(500L, 99L));
+        com.togather.workspace.domain.Workspace other = org.mockito.Mockito.mock(com.togather.workspace.domain.Workspace.class);
+        when(other.getWorkspaceId()).thenReturn(99L);
+        when(other.getName()).thenReturn("캡스톤 다른 팀");
+        when(workspaceRepository.findAllById(anyCollection())).thenReturn(List.of(other));
+
+        List<CalendarEventResponse> events = service.getEvents(WS, USER, FROM, TO);
+
+        assertThat(events).extracting(CalendarEventResponse::title, CalendarEventResponse::otherWorkspaceName)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("다른 팀 리허설", "캡스톤 다른 팀"),
+                        org.assertj.core.groups.Tuple.tuple("다른 팀 회의", "캡스톤 다른 팀"),
+                        org.assertj.core.groups.Tuple.tuple("다른 팀 점검", "캡스톤 다른 팀"),
+                        org.assertj.core.groups.Tuple.tuple("우리 팀 회의", null),
+                        org.assertj.core.groups.Tuple.tuple("치과", null));
+    }
+
+    @Test
+    void 다른_워크스페이스의_팀_일정은_여기서_삭제하지_못하고_그_이름을_알려_준다() {
+        when(contentRefService.getOwner(700L)).thenReturn(new ContentRefService.ContentOwner(WS, USER, false));
+        when(contentRefService.getContentRef(700L)).thenReturn(new ContentRefDTO(700L, Provider.GOOGLE_CALENDAR,
+                ContentType.EVENT, "invited", "다른 팀 회의", null, null, null, null, 0, false));
+        when(integrationService.getAccessToken(WS, USER, Provider.GOOGLE_CALENDAR)).thenReturn("my-token");
+        when(contentRefService.teamWorkspacesByOrigin(eq(Provider.GOOGLE_CALENDAR), anyCollection()))
+                .thenReturn(java.util.Map.of("invited", 99L));
+        com.togather.workspace.domain.Workspace other = org.mockito.Mockito.mock(com.togather.workspace.domain.Workspace.class);
+        when(other.getName()).thenReturn("캡스톤 다른 팀");
+        when(workspaceRepository.findById(99L)).thenReturn(Optional.of(other));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.deleteEvent(WS, USER, 700L))
+                .isInstanceOfSatisfying(com.togather.common.exception.BusinessException.class, e -> {
+                    assertThat(e.getErrorCode()).isEqualTo(com.togather.common.exception.ErrorCode.CALENDAR_OTHER_WORKSPACE_EVENT);
+                    assertThat(e.getMessage()).contains("캡스톤 다른 팀");
+                });
+        verify(calendarClient, never()).deleteEvent(any(), any(), any());
     }
 
     private void teamCalendar() {

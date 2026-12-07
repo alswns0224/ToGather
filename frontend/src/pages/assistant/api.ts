@@ -64,9 +64,21 @@ export const approveSchedule = (workspaceId: string, id: number, endAt: string |
 export const approveTask = (workspaceId: string, id: number) =>
   http.post<{ personalTaskId: number }>(base(workspaceId, `/suggestions/${id}/approve-task`));
 
-/** 일정 후보를 팀 캘린더에 등록 (참여자를 비우면 승인한 사람만) */
-export const approveTeamSchedule = (workspaceId: string, id: number, participantIds: number[], endAt: string | null = null) =>
-  http.post<{ contentRefId: number }>(base(workspaceId, `/suggestions/${id}/approve-team-schedule`), { participantIds, endAt });
+/**
+ * 일정 후보를 팀 캘린더에 등록 (참여자를 비우면 승인한 사람만).
+ * asMeeting이면 ToGather 회의로 만들고 그 시각으로 바로 확정한다 (Meet 링크 · 회의 목록). 결과에 meetingId가 온다.
+ */
+export const approveTeamSchedule = (
+  workspaceId: string,
+  id: number,
+  participantIds: number[],
+  endAt: string | null = null,
+  asMeeting = false,
+) =>
+  http.post<{ contentRefId: number | null; meetingId?: number }>(
+    base(workspaceId, `/suggestions/${id}/approve-team-schedule`),
+    { participantIds, endAt, asMeeting },
+  );
 
 /** 할 일 후보를 팀 Task로 승인 (담당자를 비우면 승인한 사람) */
 export const approveTeamTask = (workspaceId: string, id: number, assigneeId: number | null) =>

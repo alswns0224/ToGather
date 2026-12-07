@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { getAnalyses, STATUS_TEXT, type AnalysisStatus } from '../api';
 import { useAsync } from '../../../hooks/useAsync';
@@ -26,6 +26,17 @@ export default function AnalysisHistory({
 }) {
   const list = useAsync(() => getAnalyses(workspaceId), [workspaceId, refreshKey]);
   const [query, setQuery] = useState('');
+
+  // 목록에 아직 분석 중인 항목이 있으면, 끝날 때까지 몇 초마다 다시 불러온다. (끝난 뒤에도 "분석 중"으로 남지 않게)
+  const reloadList = list.reload;
+  const hasAnalyzing = (list.data ?? []).some(
+    (a) => a.status === 'ANALYZING' || (a.previous ?? []).some((p) => p.status === 'ANALYZING'),
+  );
+  useEffect(() => {
+    if (!hasAnalyzing) return;
+    const timer = setInterval(() => reloadList(), 3000);
+    return () => clearInterval(timer);
+  }, [hasAnalyzing, reloadList]);
   const [filter, setFilter] = useState<'ALL' | 'PENDING'>('ALL');
 
   const q = query.trim().toLowerCase();

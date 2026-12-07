@@ -69,6 +69,10 @@ public class NotionContentController {
     public ApiResponse<ContentRefDTO> createContent(@LoginUser Long userId, @PathVariable Long workspaceId,
                                                     @Valid @RequestBody NotionPageCreateRequest request) {
         workspaceAccessChecker.checkMember(workspaceId, userId);
+        if (request.parentContentRefId() != null) {
+            return ApiResponse.ok(notionContentService.createChildContent(workspaceId, userId,
+                    request.parentContentRefId(), request.title(), request.body()));
+        }
         return ApiResponse.ok(notionContentService.createContent(workspaceId, userId, request.title(), request.body(),
                 request.databaseId()));
     }

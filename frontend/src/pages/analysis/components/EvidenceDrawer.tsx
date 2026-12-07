@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { linkEvidence, unlinkEvidence, ITEM_TYPE_TEXT, type AnalysisResultDTO } from '../api';
 import { formatDateTime } from '../../../utils/date';
 import AnalysisIcon from './AnalysisIcon';
+import { emojify } from '../../../utils/slackEmoji';
 
 export default function EvidenceDrawer({
   workspaceId,
@@ -91,7 +92,7 @@ export default function EvidenceDrawer({
         {item && (
           <div className="analysis-evidence-context">
             <span>{ITEM_TYPE_TEXT[item.itemType]}</span>
-            <p>{item.content}</p>
+            <p>{emojify(item.content)}</p>
           </div>
         )}
         {error && (
@@ -125,7 +126,7 @@ export default function EvidenceDrawer({
                     </button>
                   )}
                 </div>
-                <p className="pre">{evidence.text}</p>
+                <p className="pre">{emojify(evidence.text)}</p>
                 {evidence.isOriginDeleted && <span className="analysis-meta-pill">원본 삭제됨 · 보관된 발언</span>}
                 {evidence.deepLink && (
                   <a className="analysis-evidence-link" href={evidence.deepLink} target="_blank" rel="noreferrer">
@@ -147,7 +148,7 @@ export default function EvidenceDrawer({
                       <strong>{message.authorName ?? '알 수 없음'}</strong>
                       <span>{message.createdAt && formatDateTime(message.createdAt)}</span>
                     </div>
-                    <p className="pre">{message.text}</p>
+                    <p className="pre">{emojify(message.text)}</p>
                     <button
                       type="button"
                       className="analysis-text-button"
@@ -173,7 +174,7 @@ export default function EvidenceDrawer({
                   <span>{message.createdAt && formatDateTime(message.createdAt)}</span>
                 </div>
                 {!message.analyzed && <span className="analysis-meta-pill">분석 후 추가</span>}
-                <p className="pre">{message.text}</p>
+                <p className="pre">{emojify(message.text)}</p>
               </article>
             ))}
           </>

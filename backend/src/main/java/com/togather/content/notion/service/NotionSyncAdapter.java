@@ -14,7 +14,9 @@ import com.togather.integration.client.NotionOAuthClient;
 import com.togather.integration.service.IntegrationService;
 import com.togather.sync.service.SyncAdapter;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import com.togather.content.service.TeamTokenResolver;
@@ -93,6 +95,10 @@ public class NotionSyncAdapter implements SyncAdapter {
                 saved++;
             }
         }
+        // 문서 목록을 Notion처럼 계층으로 보여 주도록 부모 페이지를 기록한다. (본문을 다시 읽지 않은 페이지도)
+        Map<String, String> parents = new HashMap<>();
+        pages.stream().filter(p -> !p.archived()).forEach(p -> parents.put(p.id(), p.parentPageId()));
+        contentRefService.updateNotionParents(context.workspaceId(), parents);
         if (complete) {
             markRemoved(context.workspaceId(), targetId, pages);
         }
@@ -111,9 +117,14 @@ public class NotionSyncAdapter implements SyncAdapter {
     ContentRefDTO save(Long workspaceId, String token, NotionPage page, String text, String targetId) {
         try {
             String body = text != null ? text : notionApiClient.getPageText(token, page.id());
-            return contentRefService.upsert(new ContentRefUpsert(workspaceId, null, Provider.NOTION, ContentType.PAGE,
-                    page.id(), targetId, null, page.title(), body, page.url(), page.createdAt(),
+            ContentRefDTO saved = contentRefService.upsert(new ContentRefUpsert(workspaceId, null, Provider.NOTION,
+                    ContentType.PAGE, page.id(), targetId, null, page.title(), body, page.url(), page.createdAt(),
                     page.lastEditedAt(), null, null));
+            // 페이지 하나만 읽은 경우 부모가 페이지일 때만 안다. (데이터베이스 행·토글 안 페이지는 동기화에서 채운다)
+            if (page.parentPageId() != null) {
+                contentRefService.updateNotionParents(workspaceId, Map.of(page.id(), page.parentPageId()));
+            }
+            return saved;
         } catch (RuntimeException e) {
             log.warn("Notion 페이지 저장 실패: workspaceId={}, error={}", workspaceId,
                     e instanceof BusinessException be ? be.getErrorCode() : e.getClass().getSimpleName());

@@ -12,6 +12,7 @@ import {
   type TaskReference,
   type TaskReferenceProvider,
 } from './api';
+import { emojify } from '../../utils/slackEmoji';
 
 export const SOURCES: Record<TaskReferenceProvider, string> = {
   SLACK: 'Slack',
@@ -28,7 +29,7 @@ export function ContextContentCard({
   action?: ReactNode;
 }) {
   const [showTasks, setShowTasks] = useState(false);
-  const title = reference.title?.trim() || reference.content?.trim().slice(0, 100) || '제목 없음';
+  const title = emojify(reference.title?.trim() || reference.content?.trim().slice(0, 100) || '제목 없음');
   const url = !state?.originDeleted && reference.deepLink && /^https?:\/\//i.test(reference.deepLink)
     ? reference.deepLink : null;
   const unavailableText = reference.provider === 'GOOGLE_DRIVE'
@@ -59,7 +60,7 @@ export function ContextContentCard({
           {state?.originDeleted ? '보관 사본 보기' : '내용 보기'}
         </summary>
         <p className="mb-0 max-h-72 overflow-auto whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
-          {reference.content?.trim() || '보관된 본문이 없습니다.'}
+          {emojify(reference.content?.trim() || '보관된 본문이 없습니다.')}
         </p>
         {reference.provider === 'GOOGLE_DRIVE' && (
           <p className={`mb-0 text-xs ${MUTED}`}>Drive 파일은 보관된 파일 정보를 표시합니다.</p>
@@ -104,7 +105,7 @@ export default function TaskContextPanels({ workspaceId, context }: { workspaceI
             <div className={`${SUB_CARD} space-y-2 p-4`}>
               <h3 className={`m-0 text-xs ${MUTED}`}>팀 작업 생성의 근거가 된 분석 항목</h3>
               <p className="m-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
-                {context.originDecision.content}
+                {emojify(context.originDecision.content)}
               </p>
             </div>
             <h3 className="m-0 text-sm font-semibold">근거 대화·자료</h3>

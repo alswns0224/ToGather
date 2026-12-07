@@ -22,6 +22,8 @@ import com.togather.common.exception.ErrorCode;
 import com.togather.content.calendar.dto.CalendarEventRequest;
 import com.togather.content.calendar.dto.PersonalEventRequest;
 import com.togather.content.calendar.service.CalendarContentService;
+import com.togather.meeting.dto.MeetingCreateRequest;
+import com.togather.meeting.service.MeetingService;
 import com.togather.content.domain.ContentRef;
 import com.togather.content.dto.ContentRefDTO;
 import com.togather.content.gmail.service.GmailContentService;
@@ -80,6 +82,7 @@ public class SuggestionService {
     private final SlackDirectMessageService slackDirectMessages;
     private final GmailContentService gmailContentService;
     private final CalendarContentService calendarContentService;
+    private final MeetingService meetingService;
     private final TaskGateway taskGateway;
     private final GeminiClient geminiClient;
     private final PromptTemplates promptTemplates;
@@ -354,6 +357,42 @@ public class SuggestionService {
         suggestionRepository.save(suggestion);
         closeTeammateCopies(workspaceId, suggestion);
         return event.contentRefId();
+    }
+
+    /** 팀 회의로 승인한 결과 */
+    public record MeetingApproval(Long meetingId, Long calendarRefId) {
+    }
+
+    /**
+     * 일정 후보를 ToGather 회의로 만들고, 메시지에 나온 시각으로 바로 확정한다. ("피드백 회의는 수요일 2시에 하기로 함")
+     * 시간이 이미 정해졌으므로 시간 투표는 받지 않는다. 확정은 회의 화면의 "이 시간으로 확정"과 같아서
+     * 팀 캘린더 등록 · Meet 링크 · 참여자 캘린더 사본까지 함께 된다. 참여자를 비우면 승인한 사람만 넣는다.
+     * endAt이 없으면 메시지에 나온 길이(없으면 1시간)로 정한다.
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public MeetingApproval approveTeamMeeting(Long workspaceId, Long userId, Long suggestionId,
+                                              List<Long> participantIds, LocalDateTime endAt) {
+        Suggestion suggestion = getPending(workspaceId, userId, suggestionId);
+        if (suggestion.getType() != SuggestionType.SCHEDULE) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+        LocalDateTime start = suggestion.getDetectedDatetime();
+        if (start == null) {
+            throw new BusinessException(ErrorCode.SUGGESTION_TIME_REQUIRED);
+        }
+        List<Long> participants = participantIds == null || participantIds.isEmpty() ? List.of(userId) : participantIds;
+        long minutes = endAt != null && endAt.isAfter(start) ? java.time.Duration.between(start, endAt).toMinutes()
+                : suggestion.getDurationMinutes() != null ? suggestion.getDurationMinutes() : 60;
+        int duration = (int) Math.max(15, Math.min(480, minutes));
+        // 후보 기간을 그 시간 하나로 두고 바로 확정한다.
+        Long meetingId = meetingService.createMeeting(workspaceId, userId, new MeetingCreateRequest(
+                suggestion.getTitle(), duration, start, start.plusMinutes(duration), participants, null, List.of()))
+                .meetingId();
+        Long calendarRefId = meetingService.confirmMeeting(workspaceId, meetingId, userId, start, true).calendarRefId();
+        suggestion.approveAsEvent(calendarRefId);
+        suggestionRepository.save(suggestion);
+        closeTeammateCopies(workspaceId, suggestion);
+        return new MeetingApproval(meetingId, calendarRefId);
     }
 
     /** 할 일 후보를 개인 할 일로 등록하고 승인한다. */

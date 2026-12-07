@@ -44,6 +44,16 @@ public class CalendarCopyService {
     private final UserService userService;
     private final CalendarEventCopyRepository copyRepository;
 
+    /** 이 사용자 캘린더에 넣은 팀 일정 사본: 사본 일정 ID → 원본 팀 일정의 content_ref ID */
+    public Map<String, Long> copySources(Long userId, Collection<String> eventIds) {
+        if (eventIds.isEmpty()) {
+            return Map.of();
+        }
+        return copyRepository.findAllByUserIdAndEventIdIn(userId, eventIds).stream()
+                .collect(Collectors.toMap(CalendarEventCopy::getEventId, CalendarEventCopy::getContentRefId,
+                        (a, b) -> a));
+    }
+
     /**
      * 팀 일정을 참여자 캘린더에 넣는다.
      *

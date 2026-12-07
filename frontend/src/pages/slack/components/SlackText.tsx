@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { DRIVE_FILE_STATUS_TEXT } from '../../drive/api';
+import { emojify } from '../../../utils/slackEmoji';
 import { useDriveFileStatus } from './useDriveFileStatus';
 
 // Slack 본문의 링크 표기(<https://주소|이름>, <https://주소>)를 눌러 열 수 있는 링크로 보여 준다.
@@ -46,7 +47,7 @@ export default function SlackText({ text }: { text: string }) {
   return (
     <>
       {parts.map((part, i) => {
-        if (typeof part === 'string') return part.replace(PAPERCLIP, '');
+        if (typeof part === 'string') return emojify(part.replace(PAPERCLIP, ''));
         if (!part.fileId) {
           return (
             <a key={i} href={part.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>

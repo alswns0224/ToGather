@@ -12,6 +12,8 @@ export interface CalendarEvent {
   meetLink: string | null;
   meetingId: number | null;
   personal: boolean;
+  /** 내 캘린더에 들어온 다른 워크스페이스의 팀 일정이면 그 워크스페이스 이름 (여기서는 수정·삭제할 수 없다) */
+  otherWorkspaceName?: string | null;
 }
 
 export interface CalendarEventForm {

@@ -51,7 +51,11 @@ public class GmailContentService {
         );
     }
 
-    /** 내 Gmail을 간격 제한 없이 바로 동기화한다. (사용자가 직접 "새 후보 찾기"를 눌렀을 때) */
+    /**
+     * 내 Gmail을 간격 제한 없이 바로 동기화한다. (사용자가 직접 "새 후보 찾기"를 눌렀을 때)
+     * 클래스의 읽기 전용 트랜잭션 안에서 돌면 메일 저장(INSERT)이 실패하므로 트랜잭션 없이 실행한다.
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void syncNow(Long workspaceId, Long userId) {
         syncService.syncPersonalNow(workspaceId, Provider.GMAIL, userId);
     }

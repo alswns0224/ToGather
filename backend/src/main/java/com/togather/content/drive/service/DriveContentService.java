@@ -81,6 +81,7 @@ public class DriveContentService {
     private final DriveOwnerAccess ownerAccess;
     private final DriveTreeLocator locator;
     private final WorkspaceEventService workspaceEventService;
+    private final DriveTextExtractor textExtractor;
     private final Set<UploadKey> activeUploads = ConcurrentHashMap.newKeySet();
 
     private record UploadKey(String folderId, String name) {
@@ -504,7 +505,7 @@ public class DriveContentService {
             fileBytes
         );
 
-        ContentRefDTO result = saveUploaded(workspaceId, rootId, folderId, fileName, uploaded);
+        ContentRefDTO result = saveUploaded(workspaceId, rootId, folderId, fileName, uploaded, token);
 
         publishDriveChanged(
             workspaceId,
@@ -610,7 +611,7 @@ public class DriveContentService {
                 }
                 uploaded = driveApiClient.uploadFile(token, folderId, canonicalName, mimeType, localFile);
             }
-            ContentRefDTO result = saveUploaded(workspaceId, rootId, folderId, canonicalName, uploaded);
+            ContentRefDTO result = saveUploaded(workspaceId, rootId, folderId, canonicalName, uploaded, token);
             publishDriveChanged(workspaceId, rootId);
             log.info("Drive upload completed: workspaceId={}, fileId={}", workspaceId, uploaded.id());
             return result;
@@ -683,7 +684,8 @@ public class DriveContentService {
             workspaceId,
             folderId,
             restored.name(),
-            restored
+            restored,
+            token
         );
 
         publishDriveChanged(
@@ -973,9 +975,9 @@ public class DriveContentService {
      * (하위 폴더는 Drive에서 바로 조회한다) ID 없이 업로드 결과만 돌려준다.
      */
     private ContentRefDTO saveUploaded(Long workspaceId, String rootId, String folderId, String requestedName,
-                                       DriveFile uploaded) {
+                                       DriveFile uploaded, String token) {
         if (rootId.equals(folderId)) {
-            return saveUploadedFile(workspaceId, folderId, requestedName, uploaded);
+            return saveUploadedFile(workspaceId, folderId, requestedName, uploaded, token);
         }
         if (uploaded == null || uploaded.id() == null || uploaded.id().isBlank()) {
             throw new BusinessException(ErrorCode.EXTERNAL_API_ERROR);
@@ -993,7 +995,8 @@ public class DriveContentService {
         Long workspaceId,
         String folderId,
         String requestedName,
-        DriveFile uploaded
+        DriveFile uploaded,
+        String token
     ) {
 
         if (uploaded == null
@@ -1038,6 +1041,12 @@ public class DriveContentService {
             content = content.substring(0, 240);
         }
 
+        // 올린 파일의 본문을 바로 읽어 둔다. (동기화를 기다리지 않고 미리보기·검색에 쓰도록. 동기화와 같은 형식)
+        String body = uploadedBody(token, uploaded.id(), mime);
+        if (!body.isBlank()) {
+            content += DriveSyncAdapter.BODY_MARKER + body;
+        }
+
         String link =
             uploaded.webViewLink() != null
                 ? uploaded.webViewLink()
@@ -1064,6 +1073,20 @@ public class DriveContentService {
                 null
             ), uploaded.fileSize()
         );
+    }
+
+    /** 올린 파일의 본문 글. 읽을 수 없는 형식이거나 실패하면 빈 글 (업로드는 그대로 성공시킨다) */
+    private String uploadedBody(String token, String fileId, String mime) {
+        if (token == null || !DriveTextExtractor.isSupported(mime)) {
+            return "";
+        }
+        try {
+            String body = textExtractor.extract(token, fileId, mime);
+            return body == null ? "" : body;
+        } catch (RuntimeException e) {
+            log.warn("Drive 업로드 파일 본문 읽기 실패: fileId={}, error={}", fileId, e.getClass().getSimpleName());
+            return "";
+        }
     }
 
     /**

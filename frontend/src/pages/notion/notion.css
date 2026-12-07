@@ -47,6 +47,68 @@
   border-color: var(--primary);
 }
 
+/* 문서 목록 계층 (Notion처럼 하위 페이지를 들여 쓴다) */
+.notion-tree-row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.notion-tree-row .notion-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.notion-tree-toggle,
+.notion-tree-add {
+  flex: 0 0 auto;
+  width: 22px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.notion-tree-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  margin: 6px 0;
+  color: var(--text);
+}
+
+.notion-tree-toggle svg {
+  transform: rotate(90deg);
+  transition: transform 0.15s ease;
+}
+
+.notion-tree-toggle[aria-expanded='false'] svg {
+  transform: rotate(0deg);
+}
+
+.notion-tree-toggle:hover,
+.notion-tree-add:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.notion-tree-add {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  height: 24px;
+  font-size: 16px;
+  opacity: 0;
+}
+
+.notion-tree-row:hover .notion-tree-add,
+.notion-tree-add:focus-visible {
+  opacity: 1;
+}
+
 .notion-item.active {
   background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(168, 85, 247, 0.08), rgba(236, 72, 153, 0.06));
   border-color: rgba(139, 92, 246, 0.35);
@@ -184,6 +246,21 @@ textarea.input.notion-editor {
   color: var(--muted);
   font-size: 13px;
   padding: 10px 12px;
+}
+
+/* 하위 페이지 블록: 눌러서 그 문서로 이동 */
+.notion-child-link {
+  border-style: solid;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notion-child-link:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .notion-image-edit,

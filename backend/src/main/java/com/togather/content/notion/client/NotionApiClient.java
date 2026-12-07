@@ -49,8 +49,18 @@ public class NotionApiClient {
 
     private final RestClient externalRestClient;
 
+    /** @param parentPageId 이 페이지를 담고 있는 페이지 (최상위거나 알 수 없으면 null). 문서 목록을 Notion처럼 계층으로 보여 줄 때 쓴다. */
     public record NotionPage(String id, String databaseId, String title, String url, LocalDateTime createdAt,
-                             LocalDateTime lastEditedAt, boolean archived) {
+                             LocalDateTime lastEditedAt, boolean archived, String parentPageId) {
+
+        public NotionPage(String id, String databaseId, String title, String url, LocalDateTime createdAt,
+                          LocalDateTime lastEditedAt, boolean archived) {
+            this(id, databaseId, title, url, createdAt, lastEditedAt, archived, null);
+        }
+
+        public NotionPage withParent(String parentPageId) {
+            return new NotionPage(id, databaseId, title, url, createdAt, lastEditedAt, archived, parentPageId);
+        }
     }
 
     /** @param titleProperty 데이터베이스의 제목 속성 이름 (페이지 생성 시 필요) */
@@ -101,7 +111,7 @@ public class NotionApiClient {
         List<NotionPage> pages = new ArrayList<>();
         NotionPage root = getPage(token, rootPageId);
         pages.add(root);
-        boolean truncated = !root.archived() && collectChildren(token, root.id(), 1, maxDepth, maxPages, pages);
+        boolean truncated = !root.archived() && collectChildren(token, root.id(), root.id(), 1, maxDepth, maxPages, pages);
         return new PageTree(pages, truncated);
     }
 
@@ -109,9 +119,13 @@ public class NotionApiClient {
     public record PageTree(List<NotionPage> pages, boolean truncated) {
     }
 
-    /** 블록 아래를 훑어 하위 페이지를 pages에 넣는다. 한도에 걸리면 true */
-    private boolean collectChildren(String token, String blockId, int depth, int maxDepth, int maxPages,
-                                    List<NotionPage> pages) {
+    /**
+     * 블록 아래를 훑어 하위 페이지를 pages에 넣는다. 한도에 걸리면 true
+     *
+     * @param pageId 블록을 담고 있는 페이지 (찾은 하위 페이지·데이터베이스 행의 부모가 된다)
+     */
+    private boolean collectChildren(String token, String blockId, String pageId, int depth, int maxDepth,
+                                    int maxPages, List<NotionPage> pages) {
         if (depth > maxDepth) {
             return true;
         }
@@ -127,12 +141,12 @@ public class NotionApiClient {
             }
             if ("child_page".equals(type)) {
                 pages.add(new NotionPage(id, null, str(obj(block, "child_page"), "title"), pageUrl(id),
-                        toLocal(str(block, "created_time")), toLocal(str(block, "last_edited_time")), false));
-                truncated |= collectChildren(token, id, depth + 1, maxDepth, maxPages, pages);
+                        toLocal(str(block, "created_time")), toLocal(str(block, "last_edited_time")), false, pageId));
+                truncated |= collectChildren(token, id, id, depth + 1, maxDepth, maxPages, pages);
             } else if ("child_database".equals(type)) {
                 try {
                     List<NotionPage> rows = queryDatabase(token, id, 1);
-                    rows.stream().limit(Math.max(0, maxPages - pages.size())).forEach(pages::add);
+                    rows.stream().limit(Math.max(0, maxPages - pages.size())).map(r -> r.withParent(pageId)).forEach(pages::add);
                     truncated |= rows.size() >= 100 || pages.size() >= maxPages;
                 } catch (BusinessException e) {
                     // 링크된 데이터베이스처럼 통합이 볼 수 없는 데이터베이스는 건너뛴다.
@@ -140,7 +154,7 @@ public class NotionApiClient {
                 }
             } else if (bool(block, "has_children") && CONTAINER_BLOCKS.contains(type)) {
                 // 토글·열·동기화 블록 안의 하위 페이지 (같은 깊이로 본다)
-                truncated |= collectChildren(token, id, depth, maxDepth, maxPages, pages);
+                truncated |= collectChildren(token, id, pageId, depth, maxDepth, maxPages, pages);
             }
         }
         return truncated;
@@ -437,8 +451,11 @@ public class NotionApiClient {
                 })
                 .findFirst().orElse("");
         boolean archived = bool(json, "archived") || bool(json, "in_trash");
+        // 부모가 페이지일 때만 기록한다. (데이터베이스 행·토글 안의 페이지는 동기화에서 담고 있는 페이지로 채운다)
+        Map<String, Object> parent = obj(json, "parent");
+        String parentPageId = "page_id".equals(str(parent, "type")) ? str(parent, "page_id") : null;
         return new NotionPage(str(json, "id"), databaseId, title, str(json, "url"), toLocal(str(json, "created_time")),
-                toLocal(str(json, "last_edited_time")), archived);
+                toLocal(str(json, "last_edited_time")), archived, parentPageId);
     }
 
     static LocalDateTime toLocal(String iso) {

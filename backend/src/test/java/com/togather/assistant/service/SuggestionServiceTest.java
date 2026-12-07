@@ -60,6 +60,8 @@ class SuggestionServiceTest extends IntegrationTestSupport {
     @Autowired
     private SuggestionService suggestionService;
     @Autowired
+    private com.togather.meeting.service.MeetingService meetingService;
+    @Autowired
     private ContentRefService contentRefService;
 
     private Long userId;
@@ -315,6 +317,32 @@ class SuggestionServiceTest extends IntegrationTestSupport {
         assertThat(status(thirdSame.getSuggestionId())).isEqualTo(com.togather.common.enums.SuggestionStatus.DISMISSED);
         assertThat(status(thirdOther.getSuggestionId())).isEqualTo(com.togather.common.enums.SuggestionStatus.PENDING);
         assertThat(status(otherSchedule.getSuggestionId())).isEqualTo(com.togather.common.enums.SuggestionStatus.PENDING);
+    }
+
+    @Test
+    void 회의로_등록하면_회의를_만들고_메시지의_시각으로_바로_확정한다() {
+        Long source = save(Provider.GMAIL, ContentType.MAIL, "mail-meet", userId, null, "민준",
+                "피드백 회의는 다음 주 수요일 오후 2시에 하기로 함", now.minusMinutes(30)).contentRefId();
+        LocalDateTime at = now.plusDays(7).withHour(14).withMinute(0).withSecond(0);
+        var mine = suggestionRepository.save(new com.togather.assistant.domain.Suggestion(userId,
+                SuggestionType.SCHEDULE, source, "피드백 회의", at, null));
+        Long eventRef = save(Provider.GOOGLE_CALENDAR, ContentType.EVENT, "ev-meet", null, null, null, "피드백 회의",
+                now).contentRefId();
+        when(calendarContentService.createMeetingEvent(eq(workspaceId), eq(userId), eq("피드백 회의"), eq(at),
+                eq(at.plusHours(1)), any(), any())).thenReturn(new com.togather.content.calendar.dto.CalendarEventResponse(
+                eventRef, "피드백 회의", at, at.plusHours(1), false, null, List.of(), null, "https://meet.google.com/x", null,
+                false));
+
+        var approval = suggestionService.approveTeamMeeting(workspaceId, userId, mine.getSuggestionId(),
+                List.of(userId, otherId), null);
+
+        var meeting = meetingService.getMeeting(workspaceId, approval.meetingId(), userId);
+        assertThat(meeting.status()).isEqualTo(com.togather.common.enums.MeetingStatus.CONFIRMED);
+        assertThat(meeting.startAt()).isEqualTo(at);
+        assertThat(meeting.durationMinutes()).isEqualTo(60);
+        assertThat(approval.calendarRefId()).isEqualTo(eventRef);
+        assertThat(status(mine.getSuggestionId())).isEqualTo(com.togather.common.enums.SuggestionStatus.APPROVED);
+        verify(calendarContentService, never()).createContent(any(), any(), any());
     }
 
     @Test

@@ -41,6 +41,7 @@ public enum ErrorCode {
     TOKEN_KEY_NOT_CONFIGURED(HttpStatus.INTERNAL_SERVER_ERROR, "토큰 암호화 키(TOGATHER_TOKEN_KEY)가 올바르지 않습니다."),
     INTEGRATION_TARGET_NOT_SELECTED(HttpStatus.BAD_REQUEST, "연동 대상을 먼저 선택해 주세요."),
     CALENDAR_EVENT_NOT_FOUND(HttpStatus.NOT_FOUND, "일정을 찾을 수 없습니다."),
+    CALENDAR_OTHER_WORKSPACE_EVENT(HttpStatus.CONFLICT, "다른 워크스페이스에 등록된 팀 일정이에요. 그 워크스페이스에서 고치거나 삭제해 주세요."),
     MEETING_NOT_FOUND(HttpStatus.NOT_FOUND, "회의를 찾을 수 없습니다."),
     MEETING_NOT_SCHEDULING(HttpStatus.BAD_REQUEST, "일정 조율 중인 회의만 변경할 수 있습니다."),
     MEETING_NOT_PARTICIPANT(HttpStatus.FORBIDDEN, "회의 참여자가 아닙니다."),

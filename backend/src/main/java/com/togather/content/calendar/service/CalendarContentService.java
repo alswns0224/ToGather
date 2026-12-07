@@ -25,9 +25,12 @@ import com.togather.content.service.ContentRefService.ContentRefUpsert;
 import com.togather.integration.service.IntegrationService;
 import com.togather.meeting.domain.Meeting;
 import com.togather.meeting.repository.MeetingRepository;
+import com.togather.workspace.domain.Workspace;
+import com.togather.workspace.repository.WorkspaceRepository;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -67,6 +70,7 @@ public class CalendarContentService {
     private final MeetingRepository meetingRepository;
     private final WorkspaceEventService workspaceEventService;
     private final CalendarCopyService copyService;
+    private final WorkspaceRepository workspaceRepository;
 
     /** 캘린더 접근 정보. ownerUserId가 있으면 개인 캘린더 */
     private record Access(String token, String calendarId, Long ownerUserId) {
@@ -146,12 +150,81 @@ public class CalendarContentService {
 
     /** 읽어 온 일정을 저장하고 화면 응답으로 바꾼다. */
     private List<CalendarEventResponse> toResponses(Long workspaceId, Access access, List<CalendarEvent> events) {
+        return toResponses(workspaceId, access, events, Map.of());
+    }
+
+    /** @param otherWorkspaces 다른 워크스페이스의 팀 일정: 일정 ID → 그 워크스페이스 이름 */
+    private List<CalendarEventResponse> toResponses(Long workspaceId, Access access, List<CalendarEvent> events,
+                                                    Map<String, String> otherWorkspaces) {
         List<ContentRefDTO> refs = events.stream().map(e -> save(workspaceId, access, e)).toList();
         Map<Long, Long> meetings = meetingIdsByCalendarRef(refs.stream().map(ContentRefDTO::contentRefId).toList());
         return IntStream.range(0, events.size())
                 .mapToObj(i -> toResponse(refs.get(i).contentRefId(), events.get(i),
-                        meetings.get(refs.get(i).contentRefId()), access.ownerUserId() != null))
+                        meetings.get(refs.get(i).contentRefId()), access.ownerUserId() != null,
+                        otherWorkspaces.get(events.get(i).id())))
                 .toList();
+    }
+
+    /**
+     * 내 기본 캘린더의 일정 중 다른 워크스페이스의 팀 일정: 일정 ID → 그 워크스페이스 이름.
+     * 그 워크스페이스 팀장 캘린더의 원본(워크스페이스 표시가 있거나 저장된 팀 일정과 같은 ID. 초대받은 일정도 같은 ID)이거나
+     * ToGather가 내 캘린더에 넣은 사본이면 해당한다. 이런 일정은 여기서 개인 일정으로 보이지만 고치거나 지울 수 없다.
+     */
+    private Map<String, String> otherWorkspaceTeamEvents(Long workspaceId, Long userId, List<CalendarEvent> events) {
+        if (events.isEmpty()) {
+            return Map.of();
+        }
+        List<String> ids = events.stream().map(CalendarEvent::id).toList();
+        Map<String, Long> owners = new HashMap<>();
+        for (CalendarEvent e : events) {
+            if (e.workspaceTag() != null && e.workspaceTag().chars().allMatch(Character::isDigit)
+                    && !e.workspaceTag().isEmpty()) {
+                owners.put(e.id(), Long.valueOf(e.workspaceTag()));
+            }
+        }
+        owners.putAll(Map.copyOf(otherWorkspaceOwners(userId, ids, owners)));
+        owners.values().removeIf(workspaceId::equals);
+        if (owners.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, String> names = workspaceRepository.findAllById(Set.copyOf(owners.values())).stream()
+                .collect(Collectors.toMap(Workspace::getWorkspaceId, Workspace::getName));
+        Map<String, String> result = new HashMap<>();
+        owners.forEach((eventId, owner) -> result.put(eventId, names.getOrDefault(owner, "다른 워크스페이스")));
+        return result;
+    }
+
+    /** 일정 ID로 찾은 팀 일정의 워크스페이스: ToGather가 넣은 사본, 저장된 팀 일정과 같은 ID 순으로 본다. (known에 있으면 건너뜀) */
+    private Map<String, Long> otherWorkspaceOwners(Long userId, List<String> ids, Map<String, Long> known) {
+        Map<String, Long> owners = new HashMap<>();
+        Map<String, Long> copies = copyService.copySources(userId, ids);
+        Map<Long, Long> copyWorkspaces = contentRefService.workspaceIds(copies.values());
+        copies.forEach((eventId, refId) -> {
+            Long owner = copyWorkspaces.get(refId);
+            if (owner != null && !known.containsKey(eventId)) {
+                owners.putIfAbsent(eventId, owner);
+            }
+        });
+        contentRefService.teamWorkspacesByOrigin(Provider.GOOGLE_CALENDAR, ids).forEach((eventId, owner) -> {
+            if (!known.containsKey(eventId)) {
+                owners.putIfAbsent(eventId, owner);
+            }
+        });
+        return owners;
+    }
+
+    /** 개인 일정이 다른 워크스페이스의 팀 일정이면 고치거나 지우지 못하게 그 이름을 담아 알린다. */
+    private void rejectOtherWorkspaceEvent(Long workspaceId, Long userId, Access access, String eventId) {
+        if (access.ownerUserId() == null) {
+            return;
+        }
+        Long owner = otherWorkspaceOwners(userId, List.of(eventId), Map.of()).get(eventId);
+        if (owner == null || owner.equals(workspaceId)) {
+            return;
+        }
+        String name = workspaceRepository.findById(owner).map(Workspace::getName).orElse("다른 워크스페이스");
+        throw new BusinessException(ErrorCode.CALENDAR_OTHER_WORKSPACE_EVENT,
+                "'" + name + "' 워크스페이스에 등록된 팀 일정이에요. 그 워크스페이스에서 고치거나 삭제해 주세요.");
     }
 
     /** 요청자 기본 캘린더의 개인 일정. 연동이 없거나 읽지 못하면 빈 목록 (팀 일정은 그대로 보여 준다). */
@@ -165,7 +238,8 @@ public class CalendarContentService {
                                 .filter(e -> !teamEventIds.contains(e.id())
                                         && (e.iCalUid() == null || !teamEventIds.contains(e.iCalUid())))
                                 .toList();
-                        return toResponses(workspaceId, personal, events);
+                        return toResponses(workspaceId, personal, events,
+                                otherWorkspaceTeamEvents(workspaceId, userId, events));
                     })
                     .orElse(List.of());
         } catch (BusinessException e) {
@@ -183,8 +257,10 @@ public class CalendarContentService {
     public CalendarEventResponse getEvent(Long workspaceId, Long userId, Long contentRefId) {
         Access access = refAccess(workspaceId, userId, contentRefId);
         CalendarEvent event = fetchOrMarkDeleted(access, contentRefId);
+        String otherWorkspace = access.ownerUserId() == null ? null
+                : otherWorkspaceTeamEvents(workspaceId, userId, List.of(event)).get(event.id());
         return toResponse(contentRefId, event, meetingIdsByCalendarRef(List.of(contentRefId)).get(contentRefId),
-                access.ownerUserId() != null);
+                access.ownerUserId() != null, otherWorkspace);
     }
 
     @Transactional(noRollbackFor = BusinessException.class)
@@ -217,6 +293,7 @@ public class CalendarContentService {
                                              CalendarEventUpdateRequest request) {
         Access access = refAccess(workspaceId, userId, contentRefId);
         String eventId = contentRefService.getContentRef(contentRefId).externalId();
+        rejectOtherWorkspaceEvent(workspaceId, userId, access, eventId);
         CalendarEvent current = fetchOrMarkDeleted(access, contentRefId);
         LocalDateTime start = request.startAt() != null ? request.startAt() : current.startAt();
         LocalDateTime end = request.endAt() != null ? request.endAt() : current.endAt();
@@ -236,6 +313,7 @@ public class CalendarContentService {
     public void deleteEvent(Long workspaceId, Long userId, Long contentRefId) {
         Access access = refAccess(workspaceId, userId, contentRefId);
         String eventId = contentRefService.getContentRef(contentRefId).externalId();
+        rejectOtherWorkspaceEvent(workspaceId, userId, access, eventId);
         calendarClient.deleteEvent(access.token(), access.calendarId(), eventId);
         copyService.deleteCopies(workspaceId, contentRefId);
         contentRefService.markOriginDeleted(contentRefId);
@@ -433,8 +511,13 @@ public class CalendarContentService {
     }
 
     private static CalendarEventResponse toResponse(Long contentRefId, CalendarEvent e, Long meetingId, boolean personal) {
+        return toResponse(contentRefId, e, meetingId, personal, null);
+    }
+
+    private static CalendarEventResponse toResponse(Long contentRefId, CalendarEvent e, Long meetingId, boolean personal,
+                                                    String otherWorkspaceName) {
         return new CalendarEventResponse(contentRefId, e.title(), e.startAt(), e.endAt(), e.allDay(), e.description(),
-                e.attendeeEmails(), e.htmlLink(), e.meetLink(), meetingId, personal);
+                e.attendeeEmails(), e.htmlLink(), e.meetLink(), meetingId, personal, otherWorkspaceName);
     }
 
     private static void validateRange(LocalDateTime start, LocalDateTime end) {

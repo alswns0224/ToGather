@@ -7,6 +7,7 @@ import DueTimeInput from '../../../components/DueTimeInput';
 import DurationSelect from '../../../components/DurationSelect';
 import { durationLabel } from '../../meeting/MeetingFormFields';
 import AnalysisIcon from './AnalysisIcon';
+import { emojify } from '../../../utils/slackEmoji';
 
 /** 분석 항목 한 개: 내용, 근거 발언, 담당자·마감일(후속 작업), 일시·참여자(회의 제안) */
 export default function ItemCard({
@@ -77,7 +78,7 @@ export default function ItemCard({
   return (
     <li className={`analysis-item type-${item.itemType.toLowerCase()} stack`}>
       <div className="row">
-        <span className="pre analysis-item-content">{item.content}</span>
+        <span className="pre analysis-item-content">{emojify(item.content)}</span>
         {outputDone ? (
           <span className="badge badge-success">
             확정 · {item.itemType === 'FOLLOW_UP' ? '팀 작업 생성됨' : '회의 생성됨'}

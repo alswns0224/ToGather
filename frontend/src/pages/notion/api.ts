@@ -15,6 +15,8 @@ export interface NotionPageResponse {
   fromAnalysis: boolean;
   isOriginDeleted: boolean;
   syncFailed: boolean;
+  /** 이 문서를 담고 있는 페이지의 Notion ID. 목록에 없는 페이지면 최상위로 보여 준다. */
+  parentPageId: string | null;
 }
 
 export interface NotionPageDetailResponse {
@@ -42,6 +44,8 @@ export interface NotionPageForm {
   title: string;
   body: string;
   databaseId?: string;
+  /** 이 문서 아래 하위 페이지로 만든다 (databaseId보다 우선) */
+  parentContentRefId?: number;
 }
 
 export const getDatabases = (workspaceId: string) =>

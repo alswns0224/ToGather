@@ -41,12 +41,14 @@ function FolderPanel({ depth, anchor, compact, label, onKeyDown, onScroll, child
   </div>;
 }
 
-export default function DriveFolderPicker({ workspaceId, folders, connectedCount, activeFolderId, path, disabled, onChange, showAll = true, label: pickerLabel = '연결된 폴더' }: {
+export default function DriveFolderPicker({ workspaceId, folders, connectedCount, activeFolderId, path, disabled, onChange, showAll = true, showSubfolders = true, label: pickerLabel = '연결된 폴더' }: {
   workspaceId: string; folders: DriveFolderPathEntry[]; activeFolderId: string | null;
   connectedCount?: number;
   path: DriveFolderPathEntry[]; disabled: boolean;
   onChange: (rootId: string | null, path: DriveFolderPathEntry[]) => void;
   showAll?: boolean;
+  /** false면 연결된 폴더만 보여 주고 하위 폴더 패널을 펼치지 않는다. (하위 폴더는 파일 목록에서 들어간다) */
+  showSubfolders?: boolean;
   label?: string;
 }) {
   const id = useId();
@@ -167,12 +169,12 @@ export default function DriveFolderPicker({ workspaceId, folders, connectedCount
     const folderPath = parent ? [...parent.path, folder] : [];
     const selected = activeFolderId === rootId && (path.at(-1)?.id ?? rootId) === folder.id;
     const expanded = trail[depth]?.folder.id === folder.id;
-    const hasChildren = children[folder.id]?.status !== 'ready' || children[folder.id].items.length > 0;
+    const hasChildren = showSubfolders && (children[folder.id]?.status !== 'ready' || children[folder.id].items.length > 0);
     return <div key={folder.id} className={`drive-folder-menu__row${selected ? ' is-selected' : ''}${expanded ? ' is-expanded' : ''}`}
-      onPointerEnter={event => { if (event.pointerType === 'mouse' && !compact) expand(depth, folder, rootId, folderPath, event.currentTarget); }}>
+      onPointerEnter={event => { if (showSubfolders && event.pointerType === 'mouse' && !compact) expand(depth, folder, rootId, folderPath, event.currentTarget); }}>
       <button type="button" role="menuitemradio" aria-checked={selected} data-menu-choice tabIndex={-1}
         className="drive-folder-menu__choice" title={folder.name} onClick={() => select(rootId, folderPath)}
-        onKeyDown={event => { if (event.key === 'ArrowRight') {
+        onKeyDown={event => { if (showSubfolders && event.key === 'ArrowRight') {
           event.preventDefault(); expand(depth, folder, rootId, folderPath, event.currentTarget.parentElement!, true);
         } }}>
         <FolderIcon /><span className="drive-folder-menu__name">{folder.name}</span>

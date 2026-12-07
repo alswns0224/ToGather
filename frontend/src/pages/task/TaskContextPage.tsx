@@ -27,6 +27,7 @@ import {
   type TaskReferenceCandidate,
   type TaskReferenceProvider,
 } from './api';
+import { emojify } from '../../utils/slackEmoji';
 
 const externalUrl = (url: string | null) => url && /^https?:\/\//i.test(url) ? url : null;
 
@@ -184,12 +185,12 @@ function TaskResources({ workspaceId, taskId }: { workspaceId: string; taskId: s
           {context.originDecision && (
             <div className="taskctx-origin">
               <div className="text-sm font-bold text-[var(--primary)]">논의 → 결정 → 팀 작업 연결 맥락</div>
-              <div className="pre text-[15px]">결정: {context.originDecision.content}</div>
+              <div className="pre text-[15px]">결정: {emojify(context.originDecision.content)}</div>
               {context.originEvidence.length > 0 && (
                 <div className="flex flex-col gap-1">
                   {context.originEvidence.map((r) => {
                     const url = externalUrl(r.deepLink);
-                    const text = r.title?.trim() || r.content?.trim().slice(0, 80) || '제목 없음';
+                    const text = emojify(r.title?.trim() || r.content?.trim().slice(0, 80) || '제목 없음');
                     return (
                       <div key={r.contentRefId} className="text-[13px] text-[var(--muted)]">
                         근거 · {SOURCES[r.provider as TaskReferenceProvider] ?? r.provider} ·{' '}
@@ -378,9 +379,10 @@ function RefCard({
   onUnlink: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const title = reference.title?.trim() || reference.content?.trim().slice(0, 100) || '제목 없음';
+  const title = emojify(reference.title?.trim() || reference.content?.trim().slice(0, 100) || '제목 없음');
   const url = !state?.originDeleted ? externalUrl(reference.deepLink) : null;
   const label = reference.provider === 'GOOGLE_DRIVE' ? 'Drive' : SOURCES[reference.provider as TaskReferenceProvider] ?? reference.provider;
+  const preview = previewText(reference);
   return (
     <article className="taskctx-ref">
       <div className="flex items-start justify-between gap-3">
@@ -406,11 +408,11 @@ function RefCard({
           · 보관된 내용을 보여줘요.
         </p>
       )}
-      {reference.content?.trim() && (
-        <p className={`pre m-0 text-sm text-[var(--muted)] ${open ? '' : 'line-clamp-2'}`}>{reference.content.trim()}</p>
+      {preview && (
+        <p className={`pre m-0 text-sm text-[var(--muted)] ${open ? '' : 'line-clamp-2'}`}>{emojify(preview)}</p>
       )}
       <div className="flex items-center gap-3 text-xs">
-        {(reference.content?.length ?? 0) > 120 && (
+        {preview.length > 120 && (
           <button type="button" className="link-button" onClick={() => setOpen((o) => !o)}>
             {open ? '접기' : '더 보기'}
           </button>
@@ -553,4 +555,22 @@ function DeliverableCard({
       )}
     </article>
   );
+}
+
+/** Drive 파일 본문 앞에 붙는 표시 (백엔드 DriveSyncAdapter.BODY_MARKER와 같다) */
+const DRIVE_BODY_MARKER = '\n\n본문:\n';
+
+/**
+ * 자료 카드 미리보기. Drive 파일은 "파일 유형" 줄 대신 읽어 둔 본문을 보여 준다.
+ * 본문을 읽을 수 없는 파일(영상 등)은 파일 유형 줄을 그대로 보여 준다.
+ */
+function previewText(reference: TaskReference): string {
+  const content = reference.content ?? '';
+  if (reference.provider === 'GOOGLE_DRIVE') {
+    const at = content.indexOf(DRIVE_BODY_MARKER);
+    const body = at >= 0 ? content.slice(at + DRIVE_BODY_MARKER.length).trim() : '';
+    if (body) return body;
+    return (at >= 0 ? content.slice(0, at) : content).trim();
+  }
+  return content.trim();
 }

@@ -192,6 +192,8 @@ function AssistantContent({ workspaceId }: { workspaceId: string }) {
                       setApproved(
                         where === 'TEAM'
                             ? { text: '팀 작업으로 등록했어요. 팀원 모두 팀 작업 목록에서 볼 수 있어요.', to: `/workspaces/${workspaceId}/tasks/${id}` }
+                            : where === 'TEAM_MEETING'
+                              ? { text: '회의를 만들고 그 시간으로 확정했어요. 팀 캘린더와 참여자 캘린더에 Meet 링크와 함께 등록됐어요.', to: `/workspaces/${workspaceId}/meetings/${id}` }
                             : where === 'TEAM_CALENDAR'
                               ? { text: '팀 캘린더에 일정을 등록했어요.', to: `/workspaces/${workspaceId}/calendar` }
                               : { text: '내 Google Calendar에 일정을 등록했어요.', to: `/workspaces/${workspaceId}/calendar` },
@@ -210,6 +212,9 @@ function AssistantContent({ workspaceId }: { workspaceId: string }) {
     </section>
   );
 }
+
+/** 제목이 회의처럼 보이면 "회의로 등록"을 기본으로 켠다. */
+const MEETING_TITLE = /회의|미팅|리허설|면담|스터디|meeting/i;
 
 /** "2026-12-25T00:00(:00)" → minutes분 뒤 "2026-12-25T01:00" (datetime-local 값). 기본 1시간 */
 function plusHour(datetime: string, minutes = 60) {
@@ -271,7 +276,7 @@ function SuggestionReview({
   suggestion: SuggestionDTO;
   members: MemberResponse[];
   onChanged: () => void;
-  onApproved: (where: 'TEAM' | 'CALENDAR' | 'TEAM_CALENDAR', id: number) => void;
+  onApproved: (where: 'TEAM' | 'CALENDAR' | 'TEAM_CALENDAR' | 'TEAM_MEETING', id: number) => void;
 }) {
   const me = useLoginUser();
   /** 일정 후보: 내 캘린더(PERSONAL) / 팀 캘린더(TEAM). 할 일 후보는 팀 작업으로만 등록한다. */
@@ -279,6 +284,8 @@ function SuggestionReview({
   const [assigneeId, setAssigneeId] = useState<number>(me.userId);
   /** 일정 후보: 내 Google Calendar / 팀 캘린더 */
   const [participantIds, setParticipantIds] = useState<number[]>([me.userId]);
+  /** 팀 일정을 ToGather 회의로도 등록할지. 제목이 회의처럼 보이면 기본으로 켠다. */
+  const [asMeeting, setAsMeeting] = useState<boolean>(MEETING_TITLE.test(suggestion.title));
   /** 끝 시각: 비워 두면 시작 1시간 뒤 */
   const [endAt, setEndAt] = useState<string>('');
   const [form, setForm] = useState({
@@ -322,8 +329,9 @@ function SuggestionReview({
     void run(async () => {
       if (dirty) await updateSuggestion(workspaceId, suggestion.suggestionId, form);
       if (isSchedule && target === 'TEAM') {
-        const r = await approveTeamSchedule(workspaceId, suggestion.suggestionId, participantIds, `${endValue}:00`);
-        onApproved('TEAM_CALENDAR', r.contentRefId);
+        const r = await approveTeamSchedule(workspaceId, suggestion.suggestionId, participantIds, `${endValue}:00`, asMeeting);
+        if (asMeeting && r.meetingId) onApproved('TEAM_MEETING', r.meetingId);
+        else onApproved('TEAM_CALENDAR', r.contentRefId ?? 0);
       } else if (isSchedule) {
         const r = await approveSchedule(workspaceId, suggestion.suggestionId, `${endValue}:00`);
         onApproved('CALENDAR', r.contentRefId);
@@ -428,6 +436,15 @@ function SuggestionReview({
           </div>
         </div>
       )}
+      {isSchedule && target === 'TEAM' && (
+        <label className="assistant-field cursor-pointer">
+          <span>회의</span>
+          <span className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={asMeeting} onChange={(e) => setAsMeeting(e.target.checked)} disabled={busy} />
+            회의로 등록 (이 시간으로 바로 확정 · Meet 링크)
+          </span>
+        </label>
+      )}
       {!isSchedule && (
         <label className="assistant-field">
           <span>담당자</span>
@@ -462,7 +479,9 @@ function SuggestionReview({
             ? '처리 중...'
             : isSchedule
               ? target === 'TEAM'
-                ? '승인하고 팀 일정 등록'
+                ? asMeeting
+                  ? '승인하고 회의 등록'
+                  : '승인하고 팀 일정 등록'
                 : '승인하고 내 일정 등록'
               : '승인하고 팀 작업 등록'}
         </button>
@@ -470,7 +489,9 @@ function SuggestionReview({
       <div className="text-center text-xs text-[var(--muted)]">
         {isSchedule
           ? target === 'TEAM'
-            ? '📅 팀 일정은 팀 캘린더에 등록되고, 일정 화면에서 팀원 모두가 볼 수 있어요.'
+            ? asMeeting
+              ? '👥 회의로 만들고 이 시간으로 바로 확정해요. 팀 캘린더와 참여자 캘린더에 Meet 링크와 함께 등록되고, 회의 목록에도 보여요.'
+              : '📅 팀 일정은 팀 캘린더에 등록되고, 일정 화면에서 팀원 모두가 볼 수 있어요.'
             : '📅 개인 일정은 내 Google Calendar에 등록돼요.'
           : '☑ 팀 작업은 팀 작업 목록에서 팀원 모두가 볼 수 있어요.'}
       </div>

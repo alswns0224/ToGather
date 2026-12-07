@@ -1,0 +1,1 @@
+C:/gtmp/embedded-pg/PG-b95a81b3f867f51765631fc19cc132c3/bin/postgres.exe "-D" ".perf-postgres" "-p" "54330" "-F" "-c" "synchronous_commit=off" "-c" "max_connections=300" "-c" "timezone=UTC"

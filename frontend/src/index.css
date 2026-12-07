@@ -6,7 +6,8 @@
 :root {
   --bg: #f7f9fc;
   --surface: #ffffff;
-  --surface-2: #eef2ff;
+  /* 중립 회색. --primary-soft(연한 파랑)와 같으면 표 머리줄·호버가 선택된 줄처럼 파랗게 보인다. (carrot 테마와 같은 방식) */
+  --surface-2: #f2f4f8;
   --border: #dbe3f0;
   --border-soft: #e9eef7;
   --text: #0f172a;
@@ -119,6 +120,33 @@
   --aurora: radial-gradient(at 0% 0%, rgba(255, 111, 15, 0.16) 0px, transparent 50%),
     radial-gradient(at 100% 10%, rgba(251, 191, 36, 0.14) 0px, transparent 48%),
     radial-gradient(at 80% 100%, rgba(249, 115, 22, 0.12) 0px, transparent 50%);
+}
+
+/*
+ * 일정 색: 테마(indigo·carrot)와 상관없이 팀 일정은 초록, 개인 일정은 노랑.
+ * 라이트는 진한 글자 + 연한 배경, 다크는 채도를 낮춘 밝은 글자 + 반투명 배경.
+ * --cal-*-strong: 선택된 칩·점 색, --cal-*-on: strong 위 글자색
+ */
+:root {
+  --cal-team: #15803d;
+  --cal-team-soft: #dcfce7;
+  --cal-team-strong: #16a34a;
+  --cal-team-on: #ffffff;
+  --cal-personal: #a16207;
+  --cal-personal-soft: #fef3c7;
+  --cal-personal-strong: #eab308;
+  --cal-personal-on: #422006;
+}
+
+.dark {
+  --cal-team: #86efac;
+  --cal-team-soft: rgba(34, 197, 94, 0.16);
+  --cal-team-strong: #4ade80;
+  --cal-team-on: #052e16;
+  --cal-personal: #fde68a;
+  --cal-personal-soft: rgba(234, 179, 8, 0.16);
+  --cal-personal-strong: #facc15;
+  --cal-personal-on: #422006;
 }
 
 * {
@@ -1391,26 +1419,41 @@ hr {
 }
 
 .cal-chip.team {
-  background: var(--primary-soft);
-  color: var(--primary);
+  background: var(--cal-team-soft);
+  color: var(--cal-team);
 }
 
 .cal-chip.personal {
-  background: var(--info-soft);
-  color: var(--info);
+  background: var(--cal-personal-soft);
+  color: var(--cal-personal);
 }
 
-.cal-chip.active {
-  background: var(--primary);
-  color: #fff;
+.cal-chip.team.active {
+  background: var(--cal-team-strong);
+  color: var(--cal-team-on);
+}
+
+.cal-chip.personal.active {
+  background: var(--cal-personal-strong);
+  color: var(--cal-personal-on);
 }
 
 .cal-filter-team::first-letter {
-  color: var(--primary);
+  color: var(--cal-team-strong);
 }
 
 .cal-filter-personal::first-letter {
-  color: var(--info);
+  color: var(--cal-personal-strong);
+}
+
+.badge-cal-team {
+  background: var(--cal-team-soft);
+  color: var(--cal-team);
+}
+
+.badge-cal-personal {
+  background: var(--cal-personal-soft);
+  color: var(--cal-personal);
 }
 
 .cal-side {
@@ -1449,11 +1492,11 @@ hr {
 }
 
 .cal-dot.team {
-  background: var(--primary);
+  background: var(--cal-team-strong);
 }
 
 .cal-dot.personal {
-  background: var(--info);
+  background: var(--cal-personal-strong);
 }
 
 .badge-info {
@@ -1605,6 +1648,14 @@ hr {
 .drive-drop.dragging {
   border-color: var(--primary);
   background: var(--primary-soft);
+}
+
+/* 올릴 파일을 고른 상태: 점선 대신 은은한 실선과 배경으로 업로드 대기 중임을 보여 준다. */
+.drive-drop.has-files {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  background: color-mix(in srgb, var(--primary-soft) 45%, var(--surface));
+  box-shadow: 0 6px 20px -12px color-mix(in srgb, var(--primary) 45%, transparent);
 }
 
 /* 화면 전체 놓기 영역 (파일을 화면 위로 끌고 오면) */
