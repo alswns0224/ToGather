@@ -102,7 +102,6 @@ class SlackDirectMessageServiceTest extends IntegrationTestSupport {
         assertThat(ref.getOwnerUserId()).isEqualTo(owner);
         assertThat(ref.getOriginId()).startsWith("dm:" + owner + ":");
         assertThat(suggestions.getSuggestions(workspace, other, null)).isEmpty();
-        assertThat(suggestions.getMyTodoList(workspace, owner).personalTasks()).isEmpty();
         verify(calendarContentService, never()).createPersonalEvent(any(), any(), any());
         verify(calendarContentService, never()).createContent(any(), any(), any());
     }

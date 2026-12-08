@@ -11,7 +11,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.togather.assistant.dto.DetectResultResponse;
-import com.togather.assistant.dto.MyTodoListDTO;
 import com.togather.assistant.dto.SuggestionDTO;
 import com.togather.assistant.dto.SuggestionUpdateRequest;
 import com.togather.assistant.service.SuggestionService.AiCandidate;
@@ -141,7 +140,6 @@ class SuggestionServiceTest extends IntegrationTestSupport {
         assertThat(result.created()).extracting(SuggestionDTO::sourceProvider).containsOnly(Provider.GMAIL);
         assertThat(result.created()).extracting(s -> s.status().name()).containsOnly("PENDING");
         verify(calendarContentService, never()).createPersonalEvent(any(), any(), any());
-        assertThat(suggestionService.getMyTodoList(workspaceId, userId).personalTasks()).isEmpty();
         assertThat(suggestionService.getSuggestions(workspaceId, userId, null)).hasSize(2); // 검토 목록에만 있다
     }
 
@@ -150,15 +148,14 @@ class SuggestionServiceTest extends IntegrationTestSupport {
         when(geminiClient.generateJson(anyString(), eq(AiResult.class))).thenReturn(new AiResult(List.of(
                 new AiCandidate("TASK", "발표 자료 초안 작성", "s2", null, null))));
         SuggestionDTO first = suggestionService.detectCandidates(workspaceId, userId, null).created().getFirst();
-        suggestionService.approveTask(workspaceId, userId, first.suggestionId());
+        personalTaskRepository.save(new com.togather.assistant.domain.PersonalTask(userId, first.title(), null, null));
+        suggestionService.dismissSuggestion(workspaceId, userId, first.suggestionId());
 
         save(Provider.GMAIL, ContentType.MAIL, "mail-c", userId, null, "조교", "발표 자료 초안 작성 다시 확인", now);
         when(geminiClient.generateJson(anyString(), eq(AiResult.class))).thenReturn(new AiResult(List.of(
                 new AiCandidate("TASK", "발표 자료 초안 작성!", "s1", null, null))));
 
         assertThat(suggestionService.detectCandidates(workspaceId, userId, null).created()).isEmpty();
-        MyTodoListDTO todos = suggestionService.getMyTodoList(workspaceId, userId);
-        assertThat(todos.personalTasks()).extracting(t -> t.title()).containsExactly("발표 자료 초안 작성");
     }
 
     @Test
@@ -197,27 +194,6 @@ class SuggestionServiceTest extends IntegrationTestSupport {
 
         suggestionService.dismissSuggestion(workspaceId, userId, mine.suggestionId());
         assertThat(suggestionService.getSuggestions(workspaceId, userId, SuggestionType.TASK)).isEmpty();
-    }
-
-    @Test
-    void 개인_할_일을_직접_추가하고_완료했다가_되돌리고_삭제한다() {
-        var task = suggestionService.createPersonalTask(userId, " 회의록 정리 ", LocalDate.of(2026, 10, 20));
-        assertThat(task.title()).isEqualTo("회의록 정리");
-
-        suggestionService.completePersonalTask(userId, task.personalTaskId());
-        assertThat(suggestionService.getMyTodoList(workspaceId, userId).personalTasks())
-                .extracting(t -> t.status().name()).containsExactly("DONE"); // 완료한 것도 잠깐 보여준다
-
-        suggestionService.reopenPersonalTask(userId, task.personalTaskId());
-        suggestionService.updatePersonalTask(userId, task.personalTaskId(), "회의록 공유", null);
-        assertThat(suggestionService.getMyTodoList(workspaceId, userId).personalTasks())
-                .extracting(t -> t.title() + ":" + t.status()).containsExactly("회의록 공유:TODO");
-
-        assertThatThrownBy(() -> suggestionService.deletePersonalTask(otherId, task.personalTaskId()))
-                .isInstanceOfSatisfying(BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.PERSONAL_TASK_NOT_FOUND));
-        suggestionService.deletePersonalTask(userId, task.personalTaskId());
-        assertThat(suggestionService.getMyTodoList(workspaceId, userId).personalTasks()).isEmpty();
     }
 
     @Test
@@ -292,6 +268,8 @@ class SuggestionServiceTest extends IntegrationTestSupport {
 
     @Autowired
     private com.togather.assistant.repository.SuggestionRepository suggestionRepository;
+    @Autowired
+    private com.togather.assistant.repository.PersonalTaskRepository personalTaskRepository;
 
     @Test
     void 한_명이_팀_작업으로_등록하면_다른_팀원에게_생긴_같은_후보는_내린다() {

@@ -90,11 +90,6 @@ public class Suggestion extends BaseTimeEntity {
         this.status = SuggestionStatus.APPROVED;
     }
 
-    public void approveAsPersonalTask(Long createdPersonalTaskId) {
-        this.createdPersonalTaskId = createdPersonalTaskId;
-        this.status = SuggestionStatus.APPROVED;
-    }
-
     public void approveAsTeamTask(Long createdTaskId) {
         this.createdTaskId = createdTaskId;
         this.status = SuggestionStatus.APPROVED;

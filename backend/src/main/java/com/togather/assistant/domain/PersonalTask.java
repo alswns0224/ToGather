@@ -48,20 +48,6 @@ public class PersonalTask extends BaseTimeEntity {
         this.status = PersonalTaskStatus.TODO;
     }
 
-    public void complete() {
-        this.status = PersonalTaskStatus.DONE;
-    }
-
-    /** 완료 취소 */
-    public void reopen() {
-        this.status = PersonalTaskStatus.TODO;
-    }
-
-    public void update(String title, LocalDate dueDate) {
-        this.title = title;
-        this.dueDate = dueDate;
-    }
-
     /** 마감 시각. 마감일이 없으면 시각도 두지 않는다. */
     public void changeDueTime(LocalTime dueTime) {
         this.dueTime = dueDate == null ? null : dueTime;

@@ -1,11 +1,8 @@
 package com.togather.assistant.service;
 
 import com.togather.analysis.service.TaskGateway;
-import com.togather.assistant.domain.PersonalTask;
 import com.togather.assistant.domain.Suggestion;
 import com.togather.assistant.dto.DetectResultResponse;
-import com.togather.assistant.dto.MyTodoListDTO;
-import com.togather.assistant.dto.PersonalTaskResponse;
 import com.togather.assistant.dto.SuggestionDTO;
 import com.togather.assistant.dto.SuggestionUpdateRequest;
 import com.togather.assistant.repository.PersonalTaskRepository;
@@ -287,20 +284,6 @@ public class SuggestionService {
                 .toList();
     }
 
-    public MyTodoListDTO getMyTodoList(Long workspaceId, Long userId) {
-        List<MyTodoListDTO.AssignedTask> assigned = taskGateway.getMyTasks(userId).stream()
-                .filter(t -> workspaceId.equals(t.workspaceId()))
-                .map(t -> new MyTodoListDTO.AssignedTask(t.taskId(), t.workspaceId(), t.title(), t.dueDate(), t.dueTime()))
-                .toList();
-        List<PersonalTaskResponse> personal = new ArrayList<>(personalTaskRepository
-                .findAllByOwnerUserIdAndStatusOrderByDueDateAscPersonalTaskIdAsc(userId, PersonalTaskStatus.TODO)
-                .stream().map(SuggestionService::toResponse).toList());
-        personal.addAll(personalTaskRepository
-                .findTop20ByOwnerUserIdAndStatusOrderByUpdatedAtDesc(userId, PersonalTaskStatus.DONE)
-                .stream().map(SuggestionService::toResponse).toList());
-        return new MyTodoListDTO(assigned, personal, getSuggestions(workspaceId, userId, SuggestionType.TASK));
-    }
-
     // ===================== 검토·승인 (SD-13-02) =====================
 
     @Transactional
@@ -395,21 +378,6 @@ public class SuggestionService {
         return new MeetingApproval(meetingId, calendarRefId);
     }
 
-    /** 할 일 후보를 개인 할 일로 등록하고 승인한다. */
-    @Transactional
-    public Long approveTask(Long workspaceId, Long userId, Long suggestionId) {
-        Suggestion suggestion = getPending(workspaceId, userId, suggestionId);
-        if (suggestion.getType() != SuggestionType.TASK) {
-            throw new BusinessException(ErrorCode.INVALID_INPUT);
-        }
-        PersonalTask created = new PersonalTask(userId, suggestion.getTitle(), suggestion.getDueDate(),
-                suggestion.getSourceContentRefId());
-        created.changeDueTime(suggestion.getDueTime());
-        PersonalTask task = personalTaskRepository.save(created);
-        suggestion.approveAsPersonalTask(task.getPersonalTaskId());
-        return task.getPersonalTaskId();
-    }
-
     /**
      * 할 일 후보를 팀 Task로 등록하고 승인한다. 담당자를 정하지 않으면 승인한 사람이 맡는다.
      * 팀원 모두가 Task 목록에서 보게 된다.
@@ -486,54 +454,6 @@ public class SuggestionService {
     @Transactional
     public void dismissSuggestion(Long workspaceId, Long userId, Long suggestionId) {
         getPending(workspaceId, userId, suggestionId).dismiss();
-    }
-
-    @Transactional
-    public void completePersonalTask(Long userId, Long personalTaskId) {
-        getPersonalTask(userId, personalTaskId).complete();
-    }
-
-    // ===================== 개인 할 일 직접 관리 (UI-13 내 할 일) =====================
-
-    @Transactional
-    public PersonalTaskResponse createPersonalTask(Long userId, String title, LocalDate dueDate) {
-        return createPersonalTask(userId, title, dueDate, null);
-    }
-
-    @Transactional
-    public PersonalTaskResponse createPersonalTask(Long userId, String title, LocalDate dueDate, LocalTime dueTime) {
-        PersonalTask task = new PersonalTask(userId, title.strip(), dueDate, null);
-        task.changeDueTime(dueTime);
-        return toResponse(personalTaskRepository.save(task));
-    }
-
-    @Transactional
-    public PersonalTaskResponse updatePersonalTask(Long userId, Long personalTaskId, String title, LocalDate dueDate) {
-        return updatePersonalTask(userId, personalTaskId, title, dueDate, null);
-    }
-
-    @Transactional
-    public PersonalTaskResponse updatePersonalTask(Long userId, Long personalTaskId, String title, LocalDate dueDate,
-                                                   LocalTime dueTime) {
-        PersonalTask task = getPersonalTask(userId, personalTaskId);
-        task.update(title.strip(), dueDate);
-        task.changeDueTime(dueTime);
-        return toResponse(task);
-    }
-
-    @Transactional
-    public void reopenPersonalTask(Long userId, Long personalTaskId) {
-        getPersonalTask(userId, personalTaskId).reopen();
-    }
-
-    @Transactional
-    public void deletePersonalTask(Long userId, Long personalTaskId) {
-        personalTaskRepository.delete(getPersonalTask(userId, personalTaskId));
-    }
-
-    private PersonalTask getPersonalTask(Long userId, Long personalTaskId) {
-        return personalTaskRepository.findByPersonalTaskIdAndOwnerUserId(personalTaskId, userId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.PERSONAL_TASK_NOT_FOUND));
     }
 
     // ===================== 내부 =====================
@@ -776,11 +696,6 @@ public class SuggestionService {
                     source == null ? null : truncate(messageText(source), EXCERPT_LENGTH),
                     source == null ? null : source.getDeepLink(), s.getDueTime(), s.getDurationMinutes());
         }).toList();
-    }
-
-    private static PersonalTaskResponse toResponse(PersonalTask t) {
-        return new PersonalTaskResponse(t.getPersonalTaskId(), t.getTitle(), t.getDueDate(), t.getStatus(),
-                t.getSourceContentRefId(), t.getDueTime());
     }
 
     private static String messageText(ContentRef ref) {

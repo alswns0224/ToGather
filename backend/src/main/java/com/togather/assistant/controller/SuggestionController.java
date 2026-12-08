@@ -1,9 +1,6 @@
 package com.togather.assistant.controller;
 
 import com.togather.assistant.dto.DetectResultResponse;
-import com.togather.assistant.dto.MyTodoListDTO;
-import com.togather.assistant.dto.PersonalTaskRequest;
-import com.togather.assistant.dto.PersonalTaskResponse;
 import com.togather.assistant.dto.SuggestionDTO;
 import com.togather.assistant.dto.SuggestionUpdateRequest;
 import com.togather.assistant.service.SuggestionService;
@@ -17,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -46,12 +42,6 @@ public class SuggestionController {
                                                            @RequestParam(required = false) SuggestionType type) {
         workspaceAccessChecker.checkMember(workspaceId, userId);
         return ApiResponse.ok(suggestionService.getSuggestions(workspaceId, userId, type));
-    }
-
-    @GetMapping("/todos")
-    public ApiResponse<MyTodoListDTO> getMyTodoList(@LoginUser Long userId, @PathVariable Long workspaceId) {
-        workspaceAccessChecker.checkMember(workspaceId, userId);
-        return ApiResponse.ok(suggestionService.getMyTodoList(workspaceId, userId));
     }
 
     /** 새 메시지에서 후보를 찾는다. (Gemini 호출) */
@@ -112,15 +102,6 @@ public class SuggestionController {
     public record TeamScheduleApproveRequest(List<Long> participantIds, LocalDateTime endAt, Boolean asMeeting) {
     }
 
-    /** 할 일 승인 → 개인 할 일 등록 */
-    @PostMapping("/suggestions/{suggestionId}/approve-task")
-    public ApiResponse<Map<String, Long>> approveTask(@LoginUser Long userId, @PathVariable Long workspaceId,
-                                                      @PathVariable Long suggestionId) {
-        workspaceAccessChecker.checkMember(workspaceId, userId);
-        return ApiResponse.ok(Map.of("personalTaskId",
-                suggestionService.approveTask(workspaceId, userId, suggestionId)));
-    }
-
     /** 할 일 승인 → 팀 Task 등록. 본문의 assigneeId가 없으면 승인한 사람이 담당한다. */
     @PostMapping("/suggestions/{suggestionId}/approve-team-task")
     public ApiResponse<Map<String, Long>> approveTeamTask(@LoginUser Long userId, @PathVariable Long workspaceId,
@@ -141,46 +122,5 @@ public class SuggestionController {
                                   @PathVariable Long suggestionId) {
         workspaceAccessChecker.checkMember(workspaceId, userId);
         suggestionService.dismissSuggestion(workspaceId, userId, suggestionId);
-    }
-
-    @PostMapping("/personal-tasks")
-    @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<PersonalTaskResponse> createPersonalTask(@LoginUser Long userId, @PathVariable Long workspaceId,
-                                                                @Valid @RequestBody PersonalTaskRequest request) {
-        workspaceAccessChecker.checkMember(workspaceId, userId);
-        return ApiResponse.ok(suggestionService.createPersonalTask(userId, request.title(), request.dueDate(), request.dueTime()));
-    }
-
-    @PatchMapping("/personal-tasks/{personalTaskId}")
-    public ApiResponse<PersonalTaskResponse> updatePersonalTask(@LoginUser Long userId, @PathVariable Long workspaceId,
-                                                                @PathVariable Long personalTaskId,
-                                                                @Valid @RequestBody PersonalTaskRequest request) {
-        workspaceAccessChecker.checkMember(workspaceId, userId);
-        return ApiResponse.ok(suggestionService.updatePersonalTask(userId, personalTaskId, request.title(),
-                request.dueDate(), request.dueTime()));
-    }
-
-    @DeleteMapping("/personal-tasks/{personalTaskId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deletePersonalTask(@LoginUser Long userId, @PathVariable Long workspaceId,
-                                   @PathVariable Long personalTaskId) {
-        workspaceAccessChecker.checkMember(workspaceId, userId);
-        suggestionService.deletePersonalTask(userId, personalTaskId);
-    }
-
-    @PostMapping("/personal-tasks/{personalTaskId}/reopen")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void reopenPersonalTask(@LoginUser Long userId, @PathVariable Long workspaceId,
-                                   @PathVariable Long personalTaskId) {
-        workspaceAccessChecker.checkMember(workspaceId, userId);
-        suggestionService.reopenPersonalTask(userId, personalTaskId);
-    }
-
-    @PostMapping("/personal-tasks/{personalTaskId}/complete")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void completePersonalTask(@LoginUser Long userId, @PathVariable Long workspaceId,
-                                     @PathVariable Long personalTaskId) {
-        workspaceAccessChecker.checkMember(workspaceId, userId);
-        suggestionService.completePersonalTask(userId, personalTaskId);
     }
 }
