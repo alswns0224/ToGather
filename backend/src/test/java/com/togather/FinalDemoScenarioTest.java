@@ -23,7 +23,6 @@ import com.togather.analysis.service.AnalysisOutputService;
 import com.togather.analysis.service.AnalysisService;
 import com.togather.analysis.service.DiscussionAnalyzer;
 import com.togather.assistant.dto.DetectResultResponse;
-import com.togather.assistant.dto.MyTodoListDTO;
 import com.togather.assistant.dto.SuggestionDTO;
 import com.togather.assistant.dto.SuggestionUpdateRequest;
 import com.togather.assistant.service.SuggestionService;
@@ -34,7 +33,6 @@ import com.togather.common.enums.ContentType;
 import com.togather.common.enums.ItemType;
 import com.togather.common.enums.MeetingStatus;
 import com.togather.common.enums.OutputStatus;
-import com.togather.common.enums.PersonalTaskStatus;
 import com.togather.common.enums.Provider;
 import com.togather.common.enums.SlotPreference;
 import com.togather.common.enums.SuggestionStatus;
@@ -333,18 +331,12 @@ class FinalDemoScenarioTest extends IntegrationTestSupport {
         when(calendar.createPersonalEvent(eq(workspaceId), eq(cheoljun), any())).thenReturn(calendarRef("personal-event"));
         suggestionService.approveSchedule(workspaceId, cheoljun, undecided.suggestionId());
         suggestionService.approveSchedule(workspaceId, cheoljun, byTitle(detected, "최종발표 리허설").suggestionId());
-        Long personalTaskId = suggestionService.approveTask(workspaceId, cheoljun,
-                byTitle(detected, "발표자료 인터넷디스크 업로드").suggestionId());
+        Long taskId = suggestionService.approveTeamTask(workspaceId, cheoljun,
+                byTitle(detected, "발표자료 인터넷디스크 업로드").suggestionId(), null);
+        assertThat(taskId).as("할 일 후보는 팀 Task로 등록").isNotNull();
         assertThat(suggestionService.getSuggestions(workspaceId, cheoljun, null)).as("승인한 후보는 목록에서 빠진다")
                 .noneMatch(s -> s.status() == SuggestionStatus.PENDING);
 
-        suggestionService.completePersonalTask(cheoljun, personalTaskId);
-        MyTodoListDTO todo = suggestionService.getMyTodoList(workspaceId, cheoljun);
-        assertThat(todo.personalTasks()).filteredOn(t -> t.personalTaskId().equals(personalTaskId))
-                .as("내 할 일 목록에서 완료 처리").singleElement()
-                .satisfies(t -> assertThat(t.status()).isEqualTo(PersonalTaskStatus.DONE));
-        assertThat(todo.assignedTasks()).as("철준이 맡은 '시연 준비'도 내 할 일에 보인다")
-                .extracting(MyTodoListDTO.AssignedTask::title).contains("시연 준비");
     }
 
     @Test
